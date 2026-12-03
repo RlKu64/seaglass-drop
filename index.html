@@ -767,6 +767,18 @@ function diveWave(){const n=Math.floor(2.1*SR),rnd=()=>Math.random()*2-1;
     for(let i=0;i<m&&o+i<n;i++){const u=i/m;q+=2*Math.PI*f0*(1+.9*u)/SR;b[o+i]+=Math.sin(q)*Math.sin(Math.PI*u)*g}}
   let mx=0;for(const x of b)mx=Math.max(mx,Math.abs(x));const out=new Float32Array(n),k=Math.floor(.3*SR);
   for(let i=0;i<n;i++)out[i]=b[i]*.4/(mx||1);for(let i=0;i<k;i++)out[n-1-i]*=(i/k)**2;return out}
+// 選択の音「ガラスのコツン」（2026-12-04 RlKu が4つの候補から選んだ。作り方は sounds/make_select_sounds.py の A と同じ）
+// 選ぶ（mv）：高い「コツ」。決める（ok）：2つのガラスが重なる「コツ・キン」
+function selWave(k){const tn=(f,d,ps)=>{const n=Math.floor(d*SR),b=new Array(n);for(let i=0;i<n;i++){const t=i/SR;let v=0;for(const[m,g,tau]of ps)v+=Math.sin(2*Math.PI*f*m*t)*g*Math.exp(-t/tau);b[i]=v*Math.min(1,t/.003)}return b};
+  let b,peak,tail;
+  if(k==='mv'){b=tn(2093,.16,[[1,1,.035],[2.76,.4,.015],[5.4,.15,.008]]);peak=.28;tail=.04}
+  else{b=tn(1046.5,.45,[[1,1,.09],[2.76,.35,.03],[5.4,.1,.012]]);plMix(b,tn(1568,.4,[[1,.8,.08],[2.76,.3,.025]]),.06,1);peak=.36;tail=.08}
+  b=plLow(b,6000);let m=0;for(const x of b)m=Math.max(m,Math.abs(x));const out=new Float32Array(b.length),q=Math.floor(tail*SR);
+  for(let i=0;i<b.length;i++)out[i]=b[i]*peak/(m||1);for(let i=0;i<q;i++)out[out.length-1-i]*=(i/q)**2;return out}
+function selSnd(k){const v=vol('clear');if(!v)return;sndInit();if(!actx)return;const id='sel'+k;
+  const go=()=>{try{if(!cBuf[id]){const w=selWave(k),ab=actx.createBuffer(1,w.length,SR);ab.getChannelData(0).set(w);cBuf[id]=ab}
+    const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=v;src.buffer=cBuf[id];src.connect(g);g.connect(master);src.start()}catch(e){}};
+  if(actx.state==='running')go();else if(actx.resume)actx.resume().then(go,()=>{})}
 function diveSnd(){const v=vol('clear');if(!v)return;sndInit();if(!actx)return;
   const go=()=>{try{if(!cBuf.dive){const w=diveWave(),ab=actx.createBuffer(1,w.length,SR);ab.getChannelData(0).set(w);cBuf.dive=ab}
     const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=v;src.buffer=cBuf.dive;src.connect(g);g.connect(master);src.start()}catch(e){}};
@@ -1284,7 +1296,7 @@ addEventListener('keydown',e=>{
   if(optOpen){if(e.code==='Escape'||map[e.code]==='pause'){e.preventDefault();closeOpt()}return}
   if(e.target===$('nameI')){if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submitName()}return}
   if(selOn){const bs=[...document.querySelectorAll('#playSel [data-p]')],k=bs.indexOf(document.activeElement);
-    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();bs[k<0?0:(k+(e.code==='ArrowRight'?1:bs.length-1))%bs.length].focus()}
+    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();bs[k<0?0:(k+(e.code==='ArrowRight'?1:bs.length-1))%bs.length].focus();selSnd('mv')}
     else if(e.code==='Escape'){e.preventDefault();backToTitle()}
     else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)(k<0?bs.find(b=>b.dataset.p===PLAY):bs[k]).click()}
     return}
@@ -1292,11 +1304,11 @@ addEventListener('keydown',e=>{
   if(prepOn){const tg=e.target,inp=tg&&tg.tagName==='INPUT',btn=tg&&tg.tagName==='BUTTON';
     if(e.code==='Escape'){e.preventDefault();if(inp)tg.blur();else prepBack();return}
     if(inp){if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(tg===$('netCode'))netJoin();else tg.blur()}return}
-    if((e.code==='ArrowLeft'||e.code==='ArrowRight')&&!$('modes').querySelector('button').disabled){e.preventDefault();const ms=Object.keys(MODES),i=ms.indexOf(mode);setMode(ms[(i+(e.code==='ArrowRight'?1:ms.length-1))%ms.length]);if(ONLINE)netMode();return}
+    if((e.code==='ArrowLeft'||e.code==='ArrowRight')&&!$('modes').querySelector('button').disabled){e.preventDefault();const ms=Object.keys(MODES),i=ms.indexOf(mode);setMode(ms[(i+(e.code==='ArrowRight'?1:ms.length-1))%ms.length]);selSnd('mv');if(ONLINE)netMode();return}
     if((e.code==='Enter'||e.code==='Space')&&!btn&&!e.repeat){e.preventDefault();if(!ONLINE)prepGo()}
     return}
   if(e.code==='Escape'||map[e.code]==='pause'){pause();e.preventDefault();return}
-  if(titleOn){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();hideTitle()}return}
+  if(titleOn){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)selSnd('ok');hideTitle()}return}
   if((e.code==='Enter'||e.code==='Space')&&pending){e.preventDefault();$('nameI').focus();return}
   if((e.code==='Enter'||e.code==='Space')&&state!=='play'&&state!=='pause'){e.preventDefault();if(!e.repeat&&!$('ov').hidden&&!$('ovB').hidden&&!$('ovB').disabled)$('ovB').click();return}
   const a=map[e.code];if(!a)return;e.preventDefault();if(e.repeat)return;press(a)});
@@ -1338,7 +1350,7 @@ function toPrep(){if(pending)return;quitAsk=false;$('pmore').hidden=true;$('quit
 function showTitle(){if(pending)return;if(ONLINE)netLeave();quitAsk=false;$('pmore').hidden=true;$('quitNo').hidden=true;if(VS)P[1]=blankP();titleOn=true;matchDone=true;state='idle';cur=null;jellies=[];fx=[];grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
   $('ovT').textContent='';$('ovP').textContent='';$('ovB').textContent='はじめる';$('toTitle').hidden=$('toPrep').hidden=true;$('entry').hidden=true;$('ovB').hidden=false;
   renderRank(-1);$('ov').hidden=true;selOn=false;$('playSel').hidden=true;hidePrep();$('title').hidden=false;$('tStart').focus()}
-$('tStart').addEventListener('click',hideTitle);$('psBack').addEventListener('click',backToTitle);$('toTitle').addEventListener('click',e=>{e.currentTarget.blur();showTitle()});
+/* 選択の音はタイトルの「はじめる」でも鳴らす（2026-12-04 RlKu） */$('tStart').addEventListener('click',()=>{if(!titleOn)return;selSnd('ok');hideTitle()});$('psBack').addEventListener('click',backToTitle);$('toTitle').addEventListener('click',e=>{e.currentTarget.blur();showTitle()});
 $('prGo').addEventListener('click',prepGo);$('prBack').addEventListener('click',prepBack);$('toPrep').addEventListener('click',e=>{e.currentTarget.blur();toPrep()});
 $('pauseB').addEventListener('click',e=>{pause();e.currentTarget.blur()});
 $('fireB').addEventListener('click',e=>{fireTide();e.currentTarget.blur()});// 潮を撃ち出す（押したあとはスペースキーがボタンに取られないよう選択を外す）
@@ -1358,13 +1370,13 @@ addEventListener('dblclick',e=>{if(playing())e.preventDefault()});
 const ro=new ResizeObserver(()=>drawSide());ro.observe(hc);
 addEventListener('resize',size);
 
-for(const b of document.querySelectorAll('#modes button'))b.addEventListener('click',()=>{if(b.disabled)return;setMode(b.dataset.m);if(ONLINE)netMode()});
-for(const b of document.querySelectorAll('#playSel [data-p]'))b.addEventListener('click',()=>{b.blur();if(b.dataset.p!==PLAY)setPlay(b.dataset.p);showPrep()});
+for(const b of document.querySelectorAll('#modes button'))b.addEventListener('click',()=>{if(b.disabled)return;if(b.dataset.m!==mode)selSnd('mv');setMode(b.dataset.m);if(ONLINE)netMode()});
+for(const b of document.querySelectorAll('#playSel [data-p]'))b.addEventListener('click',()=>{b.blur();selSnd('ok');if(b.dataset.p!==PLAY)setPlay(b.dataset.p);showPrep()});
 $('nameB').addEventListener('click',submitName);
 $('kbReset').addEventListener('click',()=>{binds=cloneKeys(DEF_KEYS);capture=null;saveKeys();kbMsg('初期のキー配置に戻しました');renderKeys()});
 $('optB').addEventListener('click',e=>{e.currentTarget.blur();openOpt()});$('optX').addEventListener('click',closeOpt);
 $('opt').addEventListener('click',e=>{if(e.target===$('opt'))closeOpt()});
-for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>showTab(b.dataset.t));
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{if(b.getAttribute('aria-selected')!=='true')selSnd('mv');showTab(b.dataset.t)});
 for(const b of $('histModes').querySelectorAll('button'))b.addEventListener('click',()=>{histMode=b.dataset.m;renderHist()});
 $('sSe').addEventListener('input',e=>{snd.se=+e.target.value;$('sSeV').textContent=snd.se;saveSnd()});
 $('sSe').addEventListener('change',()=>placeSnd());
