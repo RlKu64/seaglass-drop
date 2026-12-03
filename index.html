@@ -40,8 +40,8 @@ h1,h2,h3,.pCard b,.go,.tabs button,.modes button{font-feature-settings:"palt"}
    タイトル・遊び方を選ぶ・準備の画面のときだけ後ろに出す。上から：水面のゆらぎ・光の筋・泡・海底の砂 */
 .beach{position:fixed;inset:0;z-index:8;display:none;overflow:hidden;pointer-events:none;
  background:linear-gradient(#9be6dd 0,#62cdc8 9%,#4cbcc0 30%,#2f9da4 64%,#4fb3ad 84%,#7cc6b4 100%)}
-body:has(.title:not([hidden])) .beach{display:block;animation:bfade .6s ease-out}
-@keyframes bfade{from{opacity:0}}
+/* 背景は最初から見えるようにする（浮かび上がる動きは、動きが始まらないブラウザで透明なままになるので外した 2026-12-04） */
+body:has(.title:not([hidden])) .beach{display:block}
 /* 潜る演出（2026-12-03 夜 RlKu「プレイ画面に入ると急に暗くなるのに違和感。水中に潜るエフェクトとザブーンという音が欲しい」）
    準備の画面からゲームに入るとき：しぶき → 明るい浅瀬から深い色へ沈んでいく → 泡がいっせいにのぼって消える（1.4秒）。上に重ねるだけで、操作は止めない */
 .dive{position:fixed;inset:0;z-index:11;pointer-events:none;overflow:hidden;
@@ -79,7 +79,8 @@ body:has(.title:not([hidden])) .gear{background:rgba(4,52,62,.4);border-color:rg
 @keyframes rays{0%{transform:skewX(-3deg);opacity:.75}100%{transform:skewX(3deg);opacity:1}}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}8%{opacity:.85}50%{transform:translate(calc(var(--x) * 1px),-48vh)}90%{opacity:.8}100%{transform:translate(0,-96vh);opacity:0}}
 :root{--sandH:clamp(90px,19vh,190px)}
-.title{background:transparent;padding-bottom:calc(var(--sandH) + 4px)}
+/* :has が使えないブラウザでは、前の深い色の背景のままにする */
+@supports selector(:has(a)){.title{background:transparent;padding-bottom:calc(var(--sandH) + 4px)}}
 .title h1,.title p,.title small,.title label,.title .netOr{text-shadow:0 1px 3px rgba(2,40,48,.55)}
 .title{--mute:#d6f0eb}
 .pCard{background:rgba(4,52,62,.42);border-color:rgba(255,255,255,.28);backdrop-filter:blur(3px)}
