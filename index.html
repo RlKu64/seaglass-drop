@@ -648,6 +648,11 @@ const MSEMI=[-5,-3,-1,0,2,4,5,7,9,11,12,14],fHz=st=>349.23*2**(st/12);
 function miniWave(k){return cRender([[cGull(fHz(MSEMI[k-1]),.32),0,1]],.3+.1*(k-1)/11)}
 function fanfareWave(){return cRender([[cGull(fHz(0),.3),0,.8],[cGull(fHz(4),.3),.09,.8],[cGull(fHz(7),.3),.18,.85],[cGull(fHz(12),.7),.3,1],[cGull(fHz(16),.7),.3,.55],[cGull(fHz(7),.7),.3,.45]],.5)}
 function miniSnd(k){k=Math.max(1,Math.min(12,k));playBuf('m'+k,()=>miniWave(k),'mini')}
+// 相手からおじゃま列が来た音（2026-12-03 RlKu「相手がコンボをつないでいるとわかるように」）：自分のコンボの明るい声とちがう、低い「ゴーン」。
+// 前に来てから OPP_GAP 秒以内にまた来ると1段上がる（相手のコンボがつながっているあいだ上がり続ける）。8段目からは一番上のまま
+const OPP_GAP=9000,OPP_SEMI=[0,1,3,5,6,8,10,11];let oppK=0,oppAt=-1e9,oppSeen=0;
+function oppWave(k){const f=220*2**(OPP_SEMI[k-1]/12),b=plLow(plPart(f,[[1,1,.35],[2.4,.35,.12],[3.9,.15,.06]],2.4,.004),1600);plMix(b,plThud(f/2,.18,.06),0,.9);return plFinishLong(b,.3+.02*k)}// 余韻が途切れないよう2.4秒まで鳴らし、0.25秒かけて消す（2026-12-03 RlKu）
+function oppSnd(){const now=performance.now();oppK=now-oppAt<OPP_GAP?Math.min(8,oppK+1):1;oppAt=now;const k=oppK;playBuf('op'+k,()=>oppWave(k),'clear')}
 function fanfareSnd(){playBuf('fan',fanfareWave,'mini')}
 function clearSnd(n){const k=n>=4?4:1;playBuf('l'+k,()=>clearWave(k),'clear')}
 const comboStep=c=>c<10?[c-1,false]:[9,c%2===1];// 10→頂上、11→別版、12→頂上…
@@ -1088,6 +1093,7 @@ function frame(now){
   if(state==='play'){
     if(VS)roundT+=dt;step(dt,true);
     if(VS&&!ONLINE&&state==='play'){saveP(P[0]);loadP(P[1]);try{cpuThink(dt);if(state==='play')step(dt,false)}finally{saveP(P[1]);loadP(P[0])}}
+    if(VS){if(garb>oppSeen)oppSnd();oppSeen=garb}// 自分の盤面（P[0]）に来ているおじゃま列が増えたら鳴らす（ソロ対戦・オンライン対戦とも）
     drawSide();if(VS)tideHud();comboHud();
   }
   if(VS&&P[1].grid){saveP(P[0]);loadP(P[1]);const sb=bx,sc=cell;bx=rbx;cell=rcell;try{draw(dt)}finally{bx=sb;cell=sc;saveP(P[1]);loadP(P[0])}}
@@ -1292,7 +1298,7 @@ const ATK=[0,0,0,0,4],COMBO_ATK=[0,1,1,1,2,2,3,3,3,4];
 function attack(n,ts,wasB2b){let a=ts===2?n*2:ts===1?(n>=2?1:0):(MODES[mode].lineAtk||ATK)[Math.min(n,4)];const big=n===4||ts===2;if(big&&wasB2b)a++;a+=MODES[mode].comboAtk1?(combo>0?1:0):COMBO_ATK[Math.min(Math.max(combo,0),9)];
   if(who&&who.cpu&&a)a=Math.floor(a*cpuL().atk+Math.random());// コンピューターは送る数が少なめ
   if(!a)return;const c=Math.min(garb,a);garb-=c;a-=c;if(c&&!a)fx.push({k:'m',x:COLS/2,y:(ROWS-HID)/2+2.4,t:0,life:1,txt:`おじゃま ${c}列 打ち消し`});
-  if(a>0){if(ONLINE)NET.sentG+=a;else{const o=who===P[0]?P[1]:P[0];o.garb=(o.garb||0)+a}fx.push({k:'m',x:COLS/2,y:(ROWS-HID)/2+2.4,t:0,life:1,txt:`相手へ ${a}列`})}}
+  if(a>0){if(ONLINE){NET.sentG+=a;NET.tick=100}else{const o=who===P[0]?P[1]:P[0];o.garb=(o.garb||0)+a}fx.push({k:'m',x:COLS/2,y:(ROWS-HID)/2+2.4,t:0,life:1,txt:`相手へ ${a}列`})}}
 // 来ているおじゃま列を入れる（1回に8列まで）。1回分は同じ所にすき間をあける
 function takeGarb(){const n=Math.min(garb,8);garb-=n;const gap=Math.random()*COLS|0;for(let i=0;i<n&&state==='play';i++)addGarbage(gap)}
 function roundOver(win,quit){$('pmore').hidden=true;state='over';cur=null;quitAsk=false;$('quitNo').hidden=true;
