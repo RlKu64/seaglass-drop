@@ -655,13 +655,23 @@ const DEEP_AT=30000,DEEP_GAP=.8,DEEP_SWAY=.4,DEEP_PURPLE=1/5;let deep=false,plac
 const ammoRule=m=>MODES[m].pieceAmmo?(MODES[m].lineAmmo?`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発、1列消すごとに${MODES[m].lineAmmo}発増えます。`:`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発増えます（このモードでは、列を消しても弾は増えません）。`):`1列消すごとに弾が${MODES[m].lineAmmo||1}発増えます（このモードでは、ガラス片を置いても弾は増えません）。`;
 // hard＝一気に落とすキー（初期は I。スマホはドロップボタン）で一気に落とせる、slidein＝すべりこみを判定する。一気に落とすはノーマルとマスター、すべりこみはマスターだけ
 // jspd＝クラゲの落ちる速さの倍率、refund＝クラゲを倒すと撃った弾が戻る、double＝クラゲが2匹同時に出る確率
+// ランキングとハイスコアは、ゲームを更新しても消さない（2026-12-04 RlKu「更新をしてもランキングを消去しないで」）。
+// 保存の名前（seaglass-rank-モード名・seaglass-best・seaglass-best-モード名）は変えないこと。名前を変えると前の記録が見えなくなる。
+// 念のため、同じ中身を控え（seaglass-rank-bk）にも残し、本体の名前で見つからないときは控えから戻す
+const RANK_BK='seaglass-rank-bk';
+function rbkGet(){try{const o=JSON.parse(localStorage.getItem(RANK_BK)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function rbkPut(k,v){try{const o=rbkGet();o[k]=v;localStorage.setItem(RANK_BK,JSON.stringify(o))}catch(e){}}
+function recGet(k){try{let v=localStorage.getItem(k);if(v===null){const b=rbkGet()[k];if(typeof b==='string'){v=b;localStorage.setItem(k,v)}}return v}catch(e){return null}}
+function recSet(k,v){try{localStorage.setItem(k,v)}catch(e){}rbkPut(k,v)}
+// 控えにまだない記録（この変更より前のもの）を控えに写す
+try{const o=rbkGet();let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!==RANK_BK&&/^seaglass-(rank|best)/.test(k)&&!(k in o)){o[k]=localStorage.getItem(k);n++}}if(n)localStorage.setItem(RANK_BK,JSON.stringify(o))}catch(e){}
 let mode='normal';try{const m=localStorage.getItem('seaglass-mode');if(MODES[m])mode=m}catch(e){}
 const bestKey=()=>mode==='normal'?'seaglass-best':'seaglass-best-'+mode;
 let best=0;
 // コンピューターの強さは、選んだモードで決まる（2026-12-01 RlKu）：イージー→弱い、ノーマル→ふつう、マスター→強い
 const CPU_OF={easy:'weak',normal:'normal',master:'strong'};let cpuReady=false;
 function setMode(m){if(!MODES[m])return;mode=m;if(cpuReady)setCpuLv(CPU_OF[m]);try{localStorage.setItem('seaglass-mode',m)}catch(e){}
-  best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}
+  best=+recGet(bestKey())||0;
   MAXA=MODES[m].max;if(state!=='play'&&state!=='pause')ammo=MODES[m].ammo0;
   for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===m);
   $('modeP').textContent=MODES[m].note;$('maxF').textContent=MODES[m].max;$('ruleAmmo').textContent=$('howAmmo').textContent=ammoRule(m);$('pad').querySelector('[data-a=drop]').hidden=!MODES[m].hard;
@@ -868,8 +878,8 @@ function finishClear(){
 // ランキング：この端末のブラウザに、モードごと上位10件を保存
 // 画面に出すのは上位 RANKN 件。HIST_MIN 点を超えた記録は「歴代ランキング」として最大 HIST_MAX 件残す
 const RANKN=5,HIST_MIN=1000,HIST_MAX=100;const rankKey=m=>'seaglass-rank-'+m;let pending=null;
-function loadRank(m){try{const a=JSON.parse(localStorage.getItem(rankKey(m))||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r.score==='number'):[]}catch(e){return[]}}
-function saveRank(m,a){try{localStorage.setItem(rankKey(m),JSON.stringify(a))}catch(e){}}
+function loadRank(m){try{const a=JSON.parse(recGet(rankKey(m))||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r.score==='number'):[]}catch(e){return[]}}
+function saveRank(m,a){recSet(rankKey(m),JSON.stringify(a))}
 function qualifies(m,sc){const a=loadRank(m);return sc>0&&(sc>HIST_MIN||a.length<RANKN||sc>a[RANKN-1].score)}
 function rankRow(r,i,me){const li=document.createElement('li');if(i===me)li.className='me';
   for(const t of[(i+1)+'.',String(r.name||'名無し'),Number(r.score).toLocaleString()]){const sp=document.createElement('span');sp.textContent=t;li.append(sp)}return li}
@@ -909,7 +919,7 @@ function submitName(){if(!pending)return;const name=($('nameI').value.trim()||'�
   const pm=pending.mode,a=loadRank(pm),r={name,score:pending.score,lines:pending.lines,level:pending.level,date:Date.now()};
   let i=a.findIndex(x=>r.score>x.score);if(i<0)i=a.length;a.splice(i,0,r);saveRank(pm,a.filter((x,k)=>k<RANKN||x.score>HIST_MIN).slice(0,HIST_MAX));
   pending=null;$('entry').hidden=true;$('ovB').hidden=false;$('toTitle').hidden=$('toPrep').hidden=false;if(mode!==pm)setMode(pm);renderRank(i);if(i>=RANKN)$('ovP').textContent+=` ・ 歴代${i+1}位（オプションで見られます）`;$('ovB').focus()}
-function over(quit){$('pmore').hidden=true;if(ONLINE){netDie(quit);return}if(VS){roundOver(who===P[1]?0:1,quit);return}state='over';cur=null;quitAsk=false;$('quitNo').hidden=true;if(!CHECK&&score>best){best=score;try{localStorage.setItem(bestKey(),best)}catch(e){}}hud();
+function over(quit){$('pmore').hidden=true;if(ONLINE){netDie(quit);return}if(VS){roundOver(who===P[1]?0:1,quit);return}state='over';cur=null;quitAsk=false;$('quitNo').hidden=true;if(!CHECK&&score>best){best=score;recSet(bestKey(),String(best))}hud();
   $('ovT').textContent=quit?'ゲームを終了しました':'潮が満ちました';$('ovP').textContent=`スコア ${score.toLocaleString()} ・ ${lines} ライン`;$('ovB').textContent='つづける';$('toTitle').hidden=false;prepBtn();$('ov').hidden=false;
   if(!CHECK&&qualifies(mode,score)){const a=loadRank(mode);let n=a.findIndex(x=>score>x.score);if(n<0)n=a.length;
     pending={mode,score,lines,level};$('entryT').textContent=n<RANKN?`ランクイン！ ${n+1}位`:`歴代ランキング入り！ ${n+1}位`;let nm='';try{nm=localStorage.getItem('seaglass-name')||''}catch(e){}
