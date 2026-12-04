@@ -529,7 +529,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <div class="mTblW"><table class="mTbl">
         <thead><tr><th></th><th>イージー</th><th>ノーマル</th><th>マスター</th></tr></thead>
         <tbody>
-          <tr><th>落ちる速さ</th><td>とてもゆっくり</td><td>ゆっくり</td><td>標準</td></tr>
+          <tr><th>落ちる速さ</th><td>とてもゆっくり</td><td>ゆっくり</td><td>速い（最初から）</td></tr>
           <tr><th>速くなる上限</th><td>レベル10まで。点数では速くならない</td><td>上限なし</td><td>上限なし</td></tr>
           <tr><th>一気に落とす</th><td>なし</td><td>あり</td><td>あり</td></tr>
           <tr><th>すべりこみ</th><td>なし</td><td>なし</td><td>あり</td></tr>
@@ -556,7 +556,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       </ul>
       <h3 class="sec">マスター</h3>
       <ul class="rules">
-        <li>標準の速さで、すべりこみも使えるいちばん難しいモード。</li>
+        <li>最初から速く落ち、すべりこみも使えるいちばん難しいモード。</li>
         <li>弾は最初5発と少なめ。ガラス片を4個置くごとに1発、1列消すごとに3発増えます。</li>
         <li>クラゲがときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
       </ul>
@@ -677,7 +677,8 @@ let bx=bx0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // soft＝緑のクラゲが奥3だけを壊す（2026-12-03 表面3はやめた）・ミニを倒すと弾がさらに1発・深い海でガラス片が少し速くなる（deepSlow倍）
 const MODES={easy:{name:'イージー',comboAtk1:true,lineAmmo:3,slow:2.2,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,lvCap:10,comboSec:8,noRush:true,gapFix:true,note:'いちばんやさしい・とてもゆっくり落ちる'},
   normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.6,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:.1,pieceAmmo:2,lineAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1.3,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
-  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1,refund:true,double:.1,pieceAmmo:4,lineAmmo:3,hard:true,comboSec:8,slidein:true,note:'標準の速さ・すべりこみあり'}};
+  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1,refund:true,double:.1,pieceAmmo:4,lineAmmo:3,hard:true,comboSec:8,slidein:true,fallCap:449,note:'速く落ちる・すべりこみあり'}};
+// fallCap＝ソロでの1マス落ちる間隔の上限（ミリ秒）。2026-12-04 RlKu「マスターは最初から速く」→ 0.45秒（Lv4・潮1段相当）から始まり、レベルや潮でそれより速くなったら今までどおり。点・レベルは変えない。対戦では使わない
 // 2026-12-04 RlKu：ノーマルは弾をガラス片2個で1発に加えて1列で2発（RlKu「元の増え方とプラスで」）・クラゲがときどき2匹（10%）。マスターは最大25発・ガラス片4個で1発（列の3発はそのまま）・クラゲの速さはふつう・2匹は25%→10%
 // comboSec＝コンボのゲージの秒数（2026-12-02 RlKu）。列を消すとゲージが満タンになり、切れる前にまた列を消すとコンボがつながる。0なら前の決まり（列を消さずにガラス片を置くと切れる）
 // pieceAmmo＝ガラス片をこの数だけ置くごとに弾1発（そのモードでは、lineAmmo がなければ列を消しても弾は増えない）。0なら「1列消すごとに lineAmmo 発」だけ（今は使っているモードなし）
@@ -726,7 +727,7 @@ function spawn(t){cur=make(t||take());dropAcc=0;lockT=0;lockMoves=0;if(!fits(cur
 function reset1(){$('pmore').hidden=true;grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
 // テストモード：URLの最後に ?test（前の ?check でもよい）を付けて開いたときだけ。左上の「テスト」で条件を入れて、その状況を作る。ベストとランキングに記録しない
 const CHECK=/(^|[?&#])(check|test)/.test(location.search+location.hash);let testNoAuto=false;
-function speed(){const M=MODES[mode],lv=Math.min(level,M.lvCap||Infinity);return Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow)*(M.noRush?1:Math.pow(RUSH_RATE,rush))*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
+function speed(){const M=MODES[mode],lv=Math.min(level,M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow)*(M.noRush?1:Math.pow(RUSH_RATE,rush));const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
 // スコアが RUSH_AT の点数に届くたびに1段階：落ちる間隔を RUSH_RATE 倍（0.95＝5%速く）。30000点より先は点数で速くならない
 const RUSH_AT=[15000,30000],RUSH_MAX=RUSH_AT.length,RUSH_RATE=.95;let rush=0;
 // クラゲの横揺れはレベル（消した列の数）で大きくなる：幅は1レベルごとに+0.3マス、レベル8の2.6マスで頭打ち。速さも同じく上がる
