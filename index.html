@@ -437,7 +437,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <div class="howJ"><canvas data-j="mini" width="52" height="52"></canvas><div><b>ミニ紫</b>：紫のクラゲが触れると降ってくる、小さなクラゲ。落ちた所に、おじゃまブロックが1マスできます。倒すと弾が戻ります。全部倒すと「全部阻止！」。</div></div>
       <h3 class="sec">的（撃たなくても何も起きない。当てたときは弾が減りません）</h3>
       <div class="howJ"><canvas data-j="fish" width="52" height="52"></canvas><div><b>小魚</b>：盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。</div></div>
-      <div class="howJ"><canvas data-j="gold" width="52" height="52"></canvas><div><b>金の小魚</b>：ときどき出る、速くて小さい魚。当てにくいぶん、潮のゲージがたくさん（クラゲ2匹半分）たまります。</div></div>
+      <div class="howJ"><canvas data-j="tobiuo" width="52" height="52"></canvas><div><b>トビウオ</b>：ときどき出る、跳ねながら速く横切る魚。当てると、いちばん下の1段が消えて、1列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。</div></div>
+      <div class="howJ"><canvas data-j="sayori" width="52" height="52"></canvas><div><b>サヨリ</b>：ときどき出る、細長くて速い魚。当てると、次のガラス片の前に棒のガラス片が1つ入ります。</div></div>
       <div class="howJ"><canvas data-j="school" width="52" height="52"></canvas><div><b>魚の群れ</b>：小さな魚が4匹並んで泳ぎます。1匹ごとに潮が半分たまり、続けて当てると連続ボーナスが伸びます。</div></div>
       <div class="howJ"><canvas data-j="bubble" width="52" height="52"></canvas><div><b>泡</b>：下から浮かんできます。割ると弾が2発増えます（潮はたまりません）。</div></div>
       <h3 class="sec">弾の増え方と撃ち方</h3>
@@ -525,7 +526,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
         <li id="ruleAmmo"></li>
         <li>持てる弾の上限は<span id="maxF">6</span>発。クラゲを倒すと撃った弾が戻ります。</li>
         <li>ミニ紫クラゲを倒すと撃った弾が戻ります（イージーとノーマルではさらに1発増えます）。</li>
-        <li>的（小魚・金の小魚・魚の群れ・泡）に当てたときは、弾が減りません（外すと1発減ります）。泡を割ると弾が2発増えます。</li>
+        <li>的（小魚・トビウオ・サヨリ・魚の群れ・泡）に当てたときは、弾が減りません（外すと1発減ります）。泡を割ると弾が2発増えます。</li>
         <li>ブロックを撃って壊すときは、1マスにつき弾を3発使います。</li>
       </ul>
       <h3 class="sec">列消しの点</h3>
@@ -546,7 +547,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <h3 class="sec">クラゲのくわしい決まり</h3>
       <ul class="rules">
         <li>マスターでは、クラゲが少し速く落ちます。また、クラゲが2匹同時に出ることがあります（そのときは「次のクラゲ」に2匹並びます）。</li>
-        <li>緑のクラゲで欠けたあと、上下左右のどこにも隣のブロックがない1マスは、下に落ちます。</li>
+        <li>緑のクラゲで欠けたあと、床につながっていない（宙に浮いた）ブロックは、まとまりごと下に落ちます。</li>
         <li>紫のクラゲは、スコア5000点を超えると時々出ます（1000点と3000点を超えたときにも1匹ずつ出ます）。ミニが降っている間は出ません。</li>
         <li>ミニ紫クラゲの数：盤面を下・真ん中・上に分けて、下が埋まっていなければ12匹、下が埋まっていれば8匹、真ん中まで埋まっていれば4匹。降っている間はガラス片が少しゆっくり落ちます。</li>
         <li>ミニが落ちた所のおじゃまブロック（紫がかった灰色）は、消すと点になります。紫のクラゲを先に倒せば、ミニは降ってきません。</li>
@@ -930,14 +931,24 @@ function spawnMini(col){jellies.push({x0:col+.5,x:5,y:-.5,p:0,ph:Math.random()*6
 function placeP(col){let r=0;while(r<ROWS&&!grid[r][col])r++;const y=r-1;if(y<0)return;
   if(cur&&cur.m.some((row,i)=>row.some((v,k)=>v&&cur.x+k===col&&cur.y+i===y)))return;// 落ちているガラス片と重なる所には作らない
   grid[y][col]='P';burst(col+.5,y-HID+.5,COL.P,6)}
-// 緑のクラゲで壊れたあと、上下左右のどこにも隣のブロックがない1マスは、下に落ちる（横や上に1つでも隣があれば、そのまま）。
-// 壊れた所のまわり（左右4列、上5行から床まで）だけを見る。下の行から順に落とす。消えている途中の列と、落ちているガラス片の所では止まる
-function dropLoose(cx,cy){const inCur=(x,y)=>cur&&cur.m.some((r,i)=>r.some((v,k)=>v&&cur.x+k===x&&cur.y+i===y)),busy=y=>clearing&&clearing.rows.includes(y);
-  const has=(x,y)=>x>=0&&x<COLS&&y>=0&&y<ROWS&&!!grid[y][x];
-  for(let y=ROWS-2;y>=Math.max(0,cy-5);y--)for(let x=Math.max(0,cx-4);x<=Math.min(COLS-1,cx+4);x++){
-    if(!grid[y][x]||busy(y)||has(x-1,y)||has(x+1,y)||has(x,y-1)||has(x,y+1))continue;
-    let ny=y;while(ny+1<ROWS&&!grid[ny+1][x]&&!busy(ny+1)&&!inCur(x,ny+1))ny++;
-    if(ny!==y){grid[ny][x]=grid[y][x];grid[y][x]=null;burst(x+.5,ny-HID+.9,COL[grid[ny][x]],4)}}}
+// 緑のクラゲで壊れたあと、床につながっていない（宙に浮いた）ブロックは、つながっている塊ごと下に落ちる（2026-12-04 RlKu「浮いたブロックが落ちなかった」）。
+// 前は「上下左右のどこにも隣がない1マス」だけを落としていたので、2マス以上つながって浮いた塊が残っていた。
+// 床から上下左右にたどれるブロックを「支えあり」とし、残りを塊に分けて、下の塊から順に落とす。止まったら見直し、動かなくなるまでくり返す。
+// 消えている途中の列は支えとして扱い、その列の中へは落ちない。落ちているガラス片の所でも止まる
+function dropLoose(){const inCur=(x,y)=>cur&&cur.m.some((r,i)=>r.some((v,k)=>v&&cur.x+k===x&&cur.y+i===y)),busy=y=>clearing&&clearing.rows.includes(y);
+  for(let pass=0;pass<40;pass++){const sup=grid.map(r=>r.map(()=>false)),st=[];
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(grid[y][x]&&(y===ROWS-1||busy(y))){sup[y][x]=true;st.push([x,y])}
+    while(st.length){const[x,y]=st.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a>=0&&a<COLS&&b>=0&&b<ROWS&&grid[b][a]&&!sup[b][a]){sup[b][a]=true;st.push([a,b])}}}
+    const seen=grid.map(r=>r.map(()=>false)),groups=[];
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(grid[y][x]&&!sup[y][x]&&!seen[y][x]){const g=[],q=[[x,y]];seen[y][x]=true;
+      while(q.length){const[cx,cy]=q.pop();g.push([cx,cy]);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=cx+dx,b=cy+dy;if(a>=0&&a<COLS&&b>=0&&b<ROWS&&grid[b][a]&&!sup[b][a]&&!seen[b][a]){seen[b][a]=true;q.push([a,b])}}}
+      groups.push(g)}
+    if(!groups.length)return;
+    groups.sort((a,b)=>Math.max(...b.map(c=>c[1]))-Math.max(...a.map(c=>c[1])));let moved=false;
+    for(const g of groups){const v=g.map(([x,y])=>grid[y][x]);g.forEach(([x,y])=>{grid[y][x]=null});
+      let d=0;while(g.every(([x,y])=>{const ny=y+d+1;return ny<ROWS&&!grid[ny][x]&&!busy(ny)&&!inCur(x,ny)}))d++;
+      g.forEach(([x,y],k)=>{grid[y+d][x]=v[k]});if(d){moved=true;g.forEach(([x,y],k)=>burst(x+.5,y+d-HID+.9,COL[v[k]],3))}}
+    if(!moved)return}}
 function chip(cx,cy){shake=reduce?0:5;const cand=[];
   for(let y=Math.max(HID,cy-3);y<=Math.min(ROWS-1,cy+3);y++){if(clearing&&clearing.rows.includes(y))continue;
     const full=grid[y].filter(Boolean).length/COLS;
@@ -951,7 +962,7 @@ function chip(cx,cy){shake=reduce?0:5;const cand=[];
   if(MODES[mode].soft)got=pick(cand.filter(c=>c.cov),GREEN_BREAK/2);
   else got=pick(cand,GREEN_BREAK);
   for(const c of got){burst(c.x+.5,c.y-HID+.5,COL[grid[c.y][c.x]],6);grid[c.y][c.x]=null}
-  dropLoose(cx,cy);
+  dropLoose();
   // 壊れたブロック1マスにつき GREEN_CELL_PTS×レベル 点引く（0点より下にはしない）
   if(got.length){const p=GREEN_CELL_PTS*level*got.length;score=Math.max(0,score-p);fx.push({k:'m',x:cx+.5,y:cy-HID-.5,t:0,life:1,txt:'-'+p});hud()}}
 // クラゲのネクスト：次に出るクラゲは前もって決めておき、右の「次のクラゲ」に見せる。
@@ -1015,8 +1026,11 @@ const TGT_GAP=[3.5,7],TGT_ROOM=2;
 const TARGETS={
   fish:{name:'小魚',w:6,move:'swim',spd:2.4,lv:.12,r:.32,hit:.55,tide:1,ammo:0,cpu:1,col:'#ffc95e',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#ffc95e','#f2a93b'),
     note:'盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。'},
-  gold:{name:'金の小魚',w:1,move:'swim',spd:4.4,lv:.15,r:.27,hit:.48,tide:2.5,ammo:0,cpu:.6,col:'#fff09a',draw:(c,X,Y,r,o)=>{drawFish(c,X,Y,r,o.dir,o.t,'#ffe45c','#e0b000');sparkle(c,X,Y,r,o.t)},
-    note:'ときどき出る、速くて小さい魚。当てにくいぶん、潮のゲージがたくさん（クラゲ2匹半分）たまります。'},
+  // お助けの魚（2026-12-04 RlKu：金の小魚をトビウオに置きかえ、サヨリを足す。潮はためない）。help＝当てたときの自分の盤面へのお助け（cut：下の1段を消す／bar：次を棒のガラス片に）、hop＝跳ねる高さ
+  tobiuo:{name:'トビウオ',w:1,move:'swim',spd:4.4,lv:.15,r:.27,hit:.5,tide:0,ammo:0,help:'cut',hop:.7,cpu:.6,col:'#bfe6ff',draw:(c,X,Y,r,o)=>drawTobiuo(c,X,Y,r,o.dir,o.t),
+    note:'ときどき出る、跳ねながら速く横切る魚。当てると、いちばん下の1段が消えて、1列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。'},
+  sayori:{name:'サヨリ',w:1,move:'swim',spd:4.6,lv:.15,r:.32,hit:.5,tide:0,ammo:0,help:'bar',cpu:.6,col:'#e6f0f5',draw:(c,X,Y,r,o)=>drawSayori(c,X,Y,r,o.dir,o.t),
+    note:'ときどき出る、細長くて速い魚。当てると、次のガラス片の前に棒のガラス片が1つ入ります。'},
   school:{name:'魚の群れ',w:1.5,move:'swim',spd:2,lv:.1,r:.23,hit:.45,tide:.5,ammo:0,group:4,cpu:1,col:'#9fdcff',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#9fdcff','#5aa8d8'),
     note:'小さな魚が4匹並んで泳ぎます。1匹ごとに潮が半分たまり、続けて当てると連続ボーナスが伸びます。'},
   bubble:{name:'泡',w:2,move:'rise',spd:1.3,lv:.05,r:.34,hit:.55,tide:0,ammo:2,cpu:1,col:'#d8fbff',draw:(c,X,Y,r,o)=>drawBubble(c,X,Y,r,o.t),
@@ -1032,18 +1046,41 @@ function updTgt(dt){if(testNoAuto&&!fishes.length)return;
   if(!testNoAuto){if(!fishT)fishT=tgtGap();fishT-=dt;if(fishT<=0){fishT=tgtGap();spawnTgt()}}
   for(const f of fishes){f.t+=dt/1000;
     if(TARGETS[f.kind].move==='rise'){f.y-=f.spd*dt/1000;f.x=Math.min(COLS-.4,Math.max(.4,f.x0+.35*Math.sin(f.t*2+f.ph)));if(f.y<-1)f.gone=true}
-    else{f.x+=f.dir*f.spd*dt/1000;f.y=f.y0+.3*Math.sin(f.t*2.6+f.ph);if(f.dir>0?f.x>COLS+1:f.x<-1)f.gone=true}}
+    else{const H=TARGETS[f.kind].hop;f.x+=f.dir*f.spd*dt/1000;f.y=H?f.y0-H*Math.abs(Math.sin(f.t*3.2+f.ph)):f.y0+.3*Math.sin(f.t*2.6+f.ph);if(f.dir>0?f.x>COLS+1:f.x<-1)f.gone=true}}
   fishes=fishes.filter(f=>!f.gone)}
 function hitTgt(f,x,y){const T=TARGETS[f.kind];f.gone=true;fishes=fishes.filter(g=>!g.gone);streak++;const p=SHOT_PTS*streak;score+=p;
   if(T.ammo&&ammo<MAXA){ammo=Math.min(MAXA,ammo+T.ammo);fx.push({k:'m',x:f.x,y:f.y+.6,t:0,life:.8,txt:`+${T.ammo}発`})}
   fx.push({k:'h',x,y,t:0,life:.3});burst(f.x,f.y,T.col,12);fx.push({k:'s',x:f.x,y:f.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p});miniSnd(streak);
-  if(VS&&T.tide)addTide(T.tide*tideMul())}
+  if(VS&&T.tide)addTide(T.tide*tideMul());
+  if(T.help==='cut')cutRow();else if(T.help==='bar')giveBar()}
+// トビウオのお助け：いちばん下の1段を消す。おじゃま列（灰色のマス）のある段があれば、そのうち一番下を消す。消える途中の段は選ばない。
+// 点は1列消しと同じ（LINE_PTS[1]×レベル。2026-12-04 RlKu「消えた列はスコアに足されていい」）。「ライン」の数には入れない
+function cutRow(){const busy=y=>clearing&&clearing.rows.includes(y);let y=-1,yg=-1;
+  for(let i=ROWS-1;i>=0;i--){if(busy(i)||!grid[i].some(Boolean))continue;if(y<0)y=i;if(grid[i].includes('G')){yg=i;break}}
+  if(yg>=0)y=yg;if(y<0){say('下の段はからっぽ');return}
+  for(let x=0;x<COLS;x++)if(grid[y][x])burst(x+.5,y-HID+.5,'#d8fbff',3);
+  grid.splice(y,1);grid.unshift(Array(COLS).fill(null));if(clearing)clearing.rows=clearing.rows.map(r=>r<y?r+1:r);
+  if(cur&&!fits(cur.m,cur.x,cur.y)&&fits(cur.m,cur.x,cur.y+1))cur.y++;// 下にもぐりこんでいたガラス片は、まわりといっしょに1段下がる
+  const p=LINE_PTS[1]*level;score+=p;fx.push({k:'s',x:COLS/2,y:y-HID-.3,t:0,life:.9,txt:'+'+p});say('トビウオ！下の1段が消えた')}
+// サヨリのお助け：次のガラス片の前に、棒のガラス片を1つ足す（2026-12-04 RlKu：置きかえではなく足す形に）
+function giveBar(){queue.unshift('I');say('サヨリ！次は棒のガラス片')}
 // 魚の絵：丸い体と、ひらひらする尾びれ。dir＝泳ぐ向き（1で右）、body・fin＝体と尾びれの色
 function drawFish(c,X,Y,r,dir,t,body,fin){c.save();c.translate(X,Y);c.scale(dir,1);
   const w=Math.sin(t*12)*r*.25;c.fillStyle=fin;c.beginPath();c.moveTo(-r*.8,0);c.lineTo(-r*1.6,-r*.65+w);c.lineTo(-r*1.6,r*.65+w);c.closePath();c.fill();
   const g=c.createRadialGradient(r*.2,-r*.3,r*.1,0,0,r*1.2);g.addColorStop(0,'#fffbea');g.addColorStop(1,body);
   c.fillStyle=g;c.beginPath();c.ellipse(0,0,r*1.05,r*.7,0,0,7);c.fill();c.strokeStyle='rgba(40,40,40,.3)';c.lineWidth=Math.max(1,r*.1);c.stroke();
   c.fillStyle='#2a2a30';c.beginPath();c.arc(r*.5,-r*.12,r*.13,0,7);c.fill();c.restore()}
+// トビウオの絵：青と銀の体に、大きく広がる胸びれ
+function drawTobiuo(c,X,Y,r,dir,t){c.save();c.translate(X,Y);c.scale(dir,1);const f=Math.sin(t*14)*.25;
+  c.fillStyle='rgba(150,205,255,.75)';for(const s of[-1,1]){c.beginPath();c.moveTo(r*.3,0);c.quadraticCurveTo(-r*.2,s*r*(1.5+f),-r*1.1,s*r*(1.2+f));c.quadraticCurveTo(-r*.4,s*r*.5,r*.3,0);c.fill()}
+  c.restore();drawFish(c,X,Y,r*.9,dir,t,'#6fa9e0','#3f78b8')}
+// サヨリの絵：細長い銀色の体。下あごの先が赤い
+function drawSayori(c,X,Y,r,dir,t){c.save();c.translate(X,Y);c.scale(dir,1);const w=Math.sin(t*12)*r*.2;
+  c.fillStyle='#8fa9b8';c.beginPath();c.moveTo(-r*1.5,0);c.lineTo(-r*2.1,-r*.5+w);c.lineTo(-r*2.1,r*.5+w);c.closePath();c.fill();
+  const g=c.createLinearGradient(0,-r*.42,0,r*.42);g.addColorStop(0,'#a9c3d2');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'#d5e3ea');
+  c.fillStyle=g;c.beginPath();c.ellipse(0,0,r*1.6,r*.42,0,0,7);c.fill();c.strokeStyle='rgba(40,40,40,.3)';c.lineWidth=Math.max(1,r*.08);c.stroke();
+  c.strokeStyle='#e0554f';c.lineWidth=Math.max(1.5,r*.16);c.beginPath();c.moveTo(r*1.5,r*.08);c.lineTo(r*2.1,r*.12);c.stroke();
+  c.fillStyle='#2a2a30';c.beginPath();c.arc(r*1.15,-r*.05,r*.1,0,7);c.fill();c.restore()}
 function sparkle(c,X,Y,r,t){c.save();c.fillStyle='#ffffff';c.globalAlpha=.5+.5*Math.sin(t*9);for(const[a,d]of[[0,1.3],[2.1,1.2],[4.2,1.4]]){const px=X+Math.cos(a+t*2)*r*d,py=Y+Math.sin(a+t*2)*r*d;c.beginPath();c.arc(px,py,Math.max(1,r*.12),0,7);c.fill()}c.restore()}
 function drawBubble(c,X,Y,r,t){c.save();const k=1+.05*Math.sin(t*5);c.strokeStyle='rgba(220,250,255,.85)';c.lineWidth=Math.max(1.2,r*.12);c.fillStyle='rgba(200,245,255,.16)';
   c.beginPath();c.ellipse(X,Y,r*k,r/k,0,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(X-r*.35,Y-r*.35,r*.16,0,7);c.fill();c.restore()}
@@ -1259,6 +1296,9 @@ function migrate(b){if(Object.keys(OLD_DEF).every(a=>b[a]&&b[a][0]===OLD_DEF[a][
 // そのまま保存されている端末は、今の初期配置（J/L/K/I・F/S・D・E・Space・P）にする。1つでも自分で変えていればそのまま
 const OLD_DEF2={left:['ArrowLeft',''],right:['ArrowRight',''],down:['ArrowDown',''],drop:['ArrowUp',''],cw:['KeyX',''],ccw:['KeyZ',''],hold:['Space','KeyC'],shoot:['KeyV',''],pause:['KeyP','']};
 const isOldDef=b=>Object.keys(OLD_DEF2).every(a=>b[a]&&b[a][0]===OLD_DEF2[a][0]&&b[a][1]===OLD_DEF2[a][1])&&['KeyB',''].includes(b.tide[0])&&!b.tide[1];
+// 2026-12-04 RlKu「このファイルのキー配置が変更されていない。変更するように」：前に保存した配置が残っていて、12-03 の初期配置にならなかった。
+// 'seaglass-keys-v' が 3 でない端末は、一度だけ今の初期配置にする（お気に入りは残すので、前の配置はお気に入りから戻せる）
+try{if(localStorage.getItem('seaglass-keys-v')!=='3'){localStorage.removeItem('seaglass-keys');localStorage.setItem('seaglass-keys-v','3')}}catch(e){}
 try{const k=JSON.parse(localStorage.getItem('seaglass-keys')||'null');if(okKeys(k)){binds=fillNew(k,cloneKeys(k));let ch=migrate(binds);if(isOldDef(binds)){binds=cloneKeys(DEF_KEYS);ch=true}if(ch)localStorage.setItem('seaglass-keys',JSON.stringify(binds))}}catch(e){}
 try{const f=JSON.parse(localStorage.getItem('seaglass-keyfavs')||'null');if(Array.isArray(f))favs=Array.from({length:FAVN},(_,i)=>f[i]&&okKeys(f[i].keys)?{keys:fillNew(f[i].keys,cloneKeys(f[i].keys)),at:+f[i].at||0}:null)}catch(e){}
 function buildMap(){map={};for(const[a]of ACTS)for(const c of binds[a])if(c)map[c]=a}
@@ -1523,9 +1563,10 @@ function tideTo(o,ai){const a=TIDE_ATK[ai],send=tideSend(a,ai),gap=tideGapOf(a),
 // 人の想定の勝率：弱い（イージー）約85%・ふつう（ノーマル）約37%・強い（マスター）約15%。コンピューター同士：ふつう対弱い75%・強い対ふつう56%
 // 2026-12-03 列消しの攻撃（コンボ・大技だけ）を戻したので atk（送るおじゃまの倍率）を合わせ直した：ふつう 1.3→1.1、強い 1.4→0.3（弱いは1.25のまま）。
 //  強いは手が速く、8秒のコンボがほぼ切れずに送り続けるため小さくした。人の想定：弱い96%・ふつう50%・強い8%、平均 163秒・86秒・59秒（前は199・228・125秒）
+// 2026-12-04 弱い・ふつうに comboMax（コンボの上限2）と rest（そのあと休む15秒）を足した。強いは atk を小さくして合わせてあるので入れない。atk はそのまま
 // 同日 RlKu「試合を平均120秒前後に」：ふつう 1.1→1.4（ノーマル 166→114秒・人の勝率42%）。強いは0.15を選んだが、ふつうより勝ちやすくなり（人の勝率67%、ふつうに5勝11敗）順番が逆になったので0.2に（78秒・25%、ふつうに10勝6敗）
-const CPU={weak:{think:900,step:300,miss:.2,top:4,blunder:0,hold:true,hard:false,fall:true,fallMul:2.5,shot:1300,jmiss:.1,lag:190,fish:.2,fire:2,shotY:9,tide:1,atk:1.25,lvSec:90,lvMax:6},
-  normal:{think:700,step:220,miss:.08,top:3,blunder:0,hold:true,hard:true,shot:1000,jmiss:.07,lag:180,fish:.35,fire:2,shotY:9,tide:.9,atk:1.4,lvSec:70,lvMax:8},
+const CPU={weak:{think:900,step:300,miss:.2,top:4,blunder:0,hold:true,hard:false,fall:true,fallMul:2.5,shot:1300,jmiss:.1,lag:190,fish:.2,fire:2,shotY:9,tide:1,atk:1.25,lvSec:90,lvMax:6,comboMax:2,rest:15000},
+  normal:{think:700,step:220,miss:.08,top:3,blunder:0,hold:true,hard:true,shot:1000,jmiss:.07,lag:180,fish:.35,fire:2,shotY:9,tide:.9,atk:1.4,lvSec:70,lvMax:8,comboMax:2,rest:15000},
   // 2026-12-01 RlKu「マスターはもう少し積むのを速く」→ 考える 0.45→0.25秒、1操作 0.13→0.08秒
   strong:{think:450,step:130,miss:.03,top:2,blunder:0,hold:true,hard:true,shot:800,jmiss:.05,lag:140,fish:.5,fire:2,shotY:8,tide:.75,atk:.2,lvSec:50,lvMax:10}};
 // ----- テストモードの「調整」（2026-12-01 RlKu）-----
@@ -1536,9 +1577,9 @@ const TUNE=[['m','slow','落ちる間隔',.5,3,.1,'x',1],['m','jspd','クラゲ�
   ['m','ammo0','最初の弾',0,30,1,'発',5],['m','max','弾の上限',1,40,1,'発',16],['m','fishMul','的の間隔',.3,3,.05,'x',1],['m','pieceAmmo','弾が増える個数',0,8,1,'個',0],['m','hard','一気に落とす',0,1,1,'b',false],['m','comboSec','コンボの時間',0,10,.5,'秒',5],
   ['c','think','考える時間',100,2500,50,'ms',500],['c','step','1操作の間',40,800,10,'ms',200],['c','miss','別の所に置く',0,.6,.01,'%',0],['c','blunder','でたらめに置く',0,.3,.01,'%',0],
   ['c','jmiss','クラゲを見逃す',0,.6,.01,'%',0],['c','fish','的をねらう',0,1,.01,'%',0],['c','fire','撃ち出すストック',1,3,1,'個',1],['c','tide','潮のたまり方',0,1.5,.05,'x',1],['c','fallMul','落ちる速さ',1,5,.1,'x',1],
-  ['c','hold','ホールド',0,1,1,'b',false],['c','hard','一気に落とす',0,1,1,'b',false]];
+  ['c','comboMax','コンボの上限',0,6,1,'コンボ',0],['c','rest','コンボのあと休む',0,30000,1000,'ms',0],['c','hold','ホールド',0,1,1,'b',false],['c','hard','一気に落とす',0,1,1,'b',false]];
 let tune={m:{},c:{}},DEFM=null,DEFC=null;
-const tFmt=(t,v,k)=>t==='b'?(v?'あり':'なし'):t==='%'?Math.round(v*100)+'%':t==='ms'?(v/1000).toFixed(2)+'秒':t==='x'?(+v).toFixed(2)+'倍':k==='pieceAmmo'&&!v?'列で増える':k==='comboSec'&&!v?'置くたび（前の決まり）':v+t;
+const tFmt=(t,v,k)=>t==='b'?(v?'あり':'なし'):t==='%'?Math.round(v*100)+'%':t==='ms'?(v/1000).toFixed(2)+'秒':t==='x'?(+v).toFixed(2)+'倍':k==='pieceAmmo'&&!v?'列で増える':k==='comboSec'&&!v?'置くたび（前の決まり）':k==='comboMax'&&!v?'なし':v+t;
 const tObj=(w,k)=>w==='m'?MODES[k]:CPU[k],tDef=(w,k)=>(w==='m'?DEFM:DEFC)[k];
 const tVal=(o,s)=>o[s[1]]===undefined?s[7]:o[s[1]];
 function tuneSave(){try{localStorage.setItem('seaglass-tune',JSON.stringify(tune))}catch(e){}}
@@ -1571,12 +1612,14 @@ function judge(m,x,y){const g=grid.map(r=>r.slice());
   let agg=0,holes=0,bump=0,prev=-1;
   for(let cx=0;cx<COLS;cx++){let h=0;for(let cy=0;cy<ROWS;cy++)if(left[cy][cx]){h=ROWS-cy;break}
     for(let cy=ROWS-h+1;cy<ROWS;cy++)if(!left[cy][cx])holes++;agg+=h;if(prev>=0)bump+=Math.abs(h-prev);prev=h}
-  return -.51*agg+.76*cleared-.36*holes-.18*bump}
-function plan(L){const opts=[];
+  return{s:-.51*agg+.76*cleared-.36*holes-.18*bump,c:cleared}}
+// rest＝コンボのあと休んでいる間（2026-12-04）：列が消える置き方をよけて選ぶ。ただし積み上げが見える20行の12段以上なら、身を守るため消してよい
+function plan(L,rest){let opts=[];
   const tryT=(t,useHold)=>{let m=SH[t].map(r=>r.slice());
-    for(let r=0;r<(t==='O'?1:4);r++){for(let x=-2;x<COLS;x++){let y=cur.y;if(!fits(m,x,y))continue;while(fits(m,x,y+1))y++;opts.push({rot:r,x,hold:useHold,s:judge(m,x,y)})}m=rotCW(m)}};
+    for(let r=0;r<(t==='O'?1:4);r++){for(let x=-2;x<COLS;x++){let y=cur.y;if(!fits(m,x,y))continue;while(fits(m,x,y+1))y++;const j=judge(m,x,y);opts.push({rot:r,x,hold:useHold,s:j.s,c:j.c})}m=rotCW(m)}};
   tryT(cur.t,false);if(L.hold&&canHold){const h=held||queue[0];if(h&&h!==cur.t)tryT(h,true)}
   if(!opts.length)return null;opts.sort((a,b)=>b.s-a.s);
+  if(rest){const top=grid.findIndex(r=>r.some(Boolean)),h=top<0?0:ROWS-top;if(h<12){const calm=opts.filter(o=>!o.c);if(calm.length)opts=calm}}
   const k=Math.random()<(L.blunder||0)?Math.random()*opts.length|0:Math.random()<L.miss?Math.random()*Math.min(L.top,opts.length)|0:0;return{...opts[k]}}
 // 反応の遅れ（2026-12-03）：lag ミリ秒前のクラゲの位置（横は前回見た位置からの動き、縦は落ちる速さ）。よく動くクラゲほど外れる
 const lagPos=(j,L)=>L.lag?[j.lx!=null?j.x-(j.x-j.lx)/Math.max(1,j.ldt)*L.lag:j.x,j.y-j.vy*L.lag/1000]:[j.x,j.y];
@@ -1595,8 +1638,11 @@ function cpuThink(dt){const ai=who.ai,L=cpuL();
     // lag（試験の「人の想定」用）：クラゲの少し前の位置をねらう（反応の遅れ）。動きが速いほど外れやすい
     if(j.y>=L.shotY){ai.st=0;const e=()=>(Math.random()-.5)*2*L.aim,[lx,ly]=lagPos(j,L);shoot((lx+e())*cell,(ly+e())*cell)}}
   if(L.lag)for(const j of jellies){j.lx=j.x;j.ldt=dt}
+  // コンボの上限（2026-12-04 RlKu「ふつうのコンボが途切れず、すぐ負ける。2コンボくらいで止まり、時間が経ってからまたつないで」）：
+  // comboMax コンボまでつないだら rest ミリ秒休む（列を消さない置き方を選ぶので、8秒のゲージが切れてコンボが止まる）
+  if(L.comboMax){ai.rest=Math.max(0,(ai.rest||0)-dt);if(combo>=L.comboMax&&!ai.rest)ai.rest=L.rest||0}
   if(!cur||clearing)return;
-  if(ai.piece!==cur){ai.piece=cur;ai.p=plan(L);ai.t=-L.think}
+  if(ai.piece!==cur){ai.piece=cur;ai.p=plan(L,ai.rest>0);ai.t=-L.think}
   ai.t+=dt;const p=ai.p;if(!p)return;
   if(p.down){if(L.fall)return;ai.t=Math.min(ai.t,200);while(ai.t>=35&&cur===ai.piece){ai.t-=35;if(!soft())break}return}// 弱いと一気に落とさず、下キーで落とす
   while(ai.t>=L.step&&cur===ai.piece){ai.t-=L.step;
