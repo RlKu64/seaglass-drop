@@ -437,7 +437,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <div class="howJ"><canvas data-j="mini" width="52" height="52"></canvas><div><b>ミニ紫</b>：紫のクラゲが触れると降ってくる、小さなクラゲ。落ちた所に、おじゃまブロックが1マスできます。倒すと弾が戻ります。全部倒すと「全部阻止！」。</div></div>
       <h3 class="sec">的（撃たなくても何も起きない。当てたときは弾が減りません）</h3>
       <div class="howJ"><canvas data-j="fish" width="52" height="52"></canvas><div><b>小魚</b>：盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。</div></div>
-      <div class="howJ"><canvas data-j="tobiuo" width="52" height="52"></canvas><div><b>トビウオ</b>：ときどき出る、跳ねながら速く横切る魚。当てると、いちばん下の1段が消えて、1列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。</div></div>
+      <div class="howJ"><canvas data-j="tobiuo" width="52" height="52"></canvas><div><b>トビウオ</b>：ときどき出る、跳ねながら速く横切る魚。当てると、下の2段が消えて、2列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。</div></div>
       <div class="howJ"><canvas data-j="sayori" width="52" height="52"></canvas><div><b>サヨリ</b>：ときどき出る、細長くて速い魚。当てると、次のガラス片の前に棒のガラス片が1つ入ります。</div></div>
       <div class="howJ"><canvas data-j="school" width="52" height="52"></canvas><div><b>魚の群れ</b>：小さな魚が4匹並んで泳ぎます。1匹ごとに潮が半分たまり、続けて当てると連続ボーナスが伸びます。</div></div>
       <div class="howJ"><canvas data-j="bubble" width="52" height="52"></canvas><div><b>泡</b>：下から浮かんできます。割ると弾が2発増えます（潮はたまりません）。</div></div>
@@ -480,10 +480,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
           <tr><th>速くなる上限</th><td>レベル10まで。点数では速くならない</td><td>上限なし</td><td>上限なし</td></tr>
           <tr><th>一気に落とす</th><td>なし</td><td>あり</td><td>あり</td></tr>
           <tr><th>すべりこみ</th><td>なし</td><td>なし</td><td>あり</td></tr>
-          <tr><th>弾</th><td>最初8発・最大25発</td><td>最初8発・最大25発</td><td>最初5発・最大16発</td></tr>
-          <tr><th>弾の増え方</th><td>ガラス片2個で1発・1列消すと3発</td><td>ガラス片2個で1発</td><td>1列消すと3発</td></tr>
-          <tr><th>クラゲの速さ</th><td>ふつう</td><td>ふつう</td><td>少し速い</td></tr>
-          <tr><th>2匹同時に出る</th><td>なし</td><td>なし</td><td>ときどき</td></tr>
+          <tr><th>弾</th><td>最初8発・最大25発</td><td>最初8発・最大25発</td><td>最初5発・最大25発</td></tr>
+          <tr><th>弾の増え方</th><td>ガラス片2個で1発・1列消すと3発</td><td>ガラス片2個で1発・1列消すと2発</td><td>ガラス片4個で1発・1列消すと3発</td></tr>
+          <tr><th>クラゲの速さ</th><td>ふつう</td><td>ふつう</td><td>ふつう</td></tr>
+          <tr><th>2匹同時に出る</th><td>なし</td><td>ときどき</td><td>ときどき</td></tr>
         </tbody>
       </table></div>
       <h3 class="sec">イージー</h3>
@@ -497,13 +497,15 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <ul class="rules">
         <li>ゆっくり落ちて、一気に落とすも使えるモード。慣れてきた人向け。</li>
         <li>緑のクラゲ・ミニ紫クラゲの決まりはイージーと同じです。</li>
+        <li>弾は、ガラス片を2個置くごとに1発、1列消すごとに2発増えます。</li>
+        <li>クラゲがときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
         <li>30000点を超えて深い海に入ると、ガラス片が少し速くなります。</li>
       </ul>
       <h3 class="sec">マスター</h3>
       <ul class="rules">
         <li>標準の速さで、すべりこみも使えるいちばん難しいモード。</li>
-        <li>弾は、ガラス片を置いても増えず、列を消したときに1列につき1発増えます。</li>
-        <li>クラゲが少し速く落ち、ときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
+        <li>弾は最初5発と少なめ。ガラス片を4個置くごとに1発、1列消すごとに3発増えます。</li>
+        <li>クラゲがときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
       </ul>
       <h3 class="sec">対戦（ソロ対戦・オンライン対戦）</h3>
       <ul class="rules">
@@ -546,7 +548,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       </ul>
       <h3 class="sec">クラゲのくわしい決まり</h3>
       <ul class="rules">
-        <li>マスターでは、クラゲが少し速く落ちます。また、クラゲが2匹同時に出ることがあります（そのときは「次のクラゲ」に2匹並びます）。</li>
+        <li>ノーマルとマスターでは、クラゲが2匹同時に出ることがあります（そのときは「次のクラゲ」に2匹並びます）。</li>
         <li>緑のクラゲで欠けたあと、床につながっていない（宙に浮いた）ブロックは、まとまりごと下に落ちます。</li>
         <li>紫のクラゲは、スコア5000点を超えると時々出ます（1000点と3000点を超えたときにも1匹ずつ出ます）。ミニが降っている間は出ません。</li>
         <li>ミニ紫クラゲの数：盤面を下・真ん中・上に分けて、下が埋まっていなければ12匹、下が埋まっていれば8匹、真ん中まで埋まっていれば4匹。降っている間はガラス片が少しゆっくり落ちます。</li>
@@ -606,15 +608,16 @@ let bx=bx0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 //   潮のクラゲが一気に来すぎる → tideN（同日 RlKu：3・5匹では決着がつかない → 前の 2・5・8匹に戻した）＝さざ波・大波・大しけで送る数、tideSlow＝送る間隔の倍率、sendHold＝送られてくるクラゲが待っている間はふつうのクラゲを出さない。2026-12-03 全モード1・3・5匹にしたので tideN は外した（TIDE_ATK の send で決まる）
 // soft＝緑のクラゲが奥3だけを壊す（2026-12-03 表面3はやめた）・ミニを倒すと弾がさらに1発・深い海でガラス片が少し速くなる（deepSlow倍）
 const MODES={easy:{name:'イージー',comboAtk1:true,lineAmmo:3,slow:2.2,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,lvCap:10,comboSec:8,noRush:true,gapFix:true,note:'いちばんやさしい・とてもゆっくり落ちる'},
-  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.6,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1.3,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
-  master:{name:'マスター',slow:1,ammo0:5,max:16,rainSlow:1.2,jspd:1.2,refund:true,double:.25,pieceAmmo:0,lineAmmo:3,hard:true,comboSec:8,slidein:true,note:'標準の速さ・すべりこみあり・クラゲが手ごわい'}};
+  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.6,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:.1,pieceAmmo:2,lineAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1.3,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
+  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1,refund:true,double:.1,pieceAmmo:4,lineAmmo:3,hard:true,comboSec:8,slidein:true,note:'標準の速さ・すべりこみあり'}};
+// 2026-12-04 RlKu：ノーマルは弾をガラス片2個で1発に加えて1列で2発（RlKu「元の増え方とプラスで」）・クラゲがときどき2匹（10%）。マスターは最大25発・ガラス片4個で1発（列の3発はそのまま）・クラゲの速さはふつう・2匹は25%→10%
 // comboSec＝コンボのゲージの秒数（2026-12-02 RlKu）。列を消すとゲージが満タンになり、切れる前にまた列を消すとコンボがつながる。0なら前の決まり（列を消さずにガラス片を置くと切れる）
-// pieceAmmo＝ガラス片をこの数だけ置くごとに弾1発（そのモードでは、lineAmmo がなければ列を消しても弾は増えない）。0なら「1列消すごとに lineAmmo 発」（マスター）
+// pieceAmmo＝ガラス片をこの数だけ置くごとに弾1発（そのモードでは、lineAmmo がなければ列を消しても弾は増えない）。0なら「1列消すごとに lineAmmo 発」だけ（今は使っているモードなし）
 // 2026-12-03 RlKu「イージーでも列を消したら弾が手に入ったほうがいい」：イージーは置いて増えるのに加え、1列消すごとに3発（lineAmmo:3）
 // 深い海：スコア DEEP_AT 点を超えると、背景が暗くなり、クラゲの出る間隔が DEEP_GAP 倍、横揺れ +DEEP_SWAY マス、紫の出る割合 DEEP_PURPLE。
 // 深い海でのガラス片の速さは、モードの deepSlow（ノーマルは1.6→1.3倍）
 const DEEP_AT=30000,DEEP_GAP=.8,DEEP_SWAY=.4,DEEP_PURPLE=1/5;let deep=false,placed=0;
-const ammoRule=m=>MODES[m].pieceAmmo?(MODES[m].lineAmmo?`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発、1列消すごとに${MODES[m].lineAmmo}発増えます。`:`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発増えます（このモードでは、列を消しても弾は増えません）。`):`1ライン消すごとに弾が${MODES[m].lineAmmo||1}発増えます（マスターは、ガラス片を置いても弾は増えません）。`;
+const ammoRule=m=>MODES[m].pieceAmmo?(MODES[m].lineAmmo?`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発、1列消すごとに${MODES[m].lineAmmo}発増えます。`:`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発増えます（このモードでは、列を消しても弾は増えません）。`):`1列消すごとに弾が${MODES[m].lineAmmo||1}発増えます（このモードでは、ガラス片を置いても弾は増えません）。`;
 // hard＝一気に落とすキー（初期は I。スマホはドロップボタン）で一気に落とせる、slidein＝すべりこみを判定する。一気に落とすはノーマルとマスター、すべりこみはマスターだけ
 // jspd＝クラゲの落ちる速さの倍率、refund＝クラゲを倒すと撃った弾が戻る、double＝クラゲが2匹同時に出る確率
 let mode='normal';try{const m=localStorage.getItem('seaglass-mode');if(MODES[m])mode=m}catch(e){}
@@ -1026,9 +1029,9 @@ const TGT_GAP=[3.5,7],TGT_ROOM=2;
 const TARGETS={
   fish:{name:'小魚',w:6,move:'swim',spd:2.4,lv:.12,r:.32,hit:.55,tide:1,ammo:0,cpu:1,col:'#ffc95e',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#ffc95e','#f2a93b'),
     note:'盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。'},
-  // お助けの魚（2026-12-04 RlKu：金の小魚をトビウオに置きかえ、サヨリを足す。潮はためない）。help＝当てたときの自分の盤面へのお助け（cut：下の1段を消す／bar：次を棒のガラス片に）、hop＝跳ねる高さ
+  // お助けの魚（2026-12-04 RlKu：金の小魚をトビウオに置きかえ、サヨリを足す。潮はためない）。help＝当てたときの自分の盤面へのお助け（cut：下の2段を消す／bar：次を棒のガラス片に）、hop＝跳ねる高さ
   tobiuo:{name:'トビウオ',w:1,move:'swim',spd:4.4,lv:.15,r:.27,hit:.5,tide:0,ammo:0,help:'cut',hop:.7,cpu:.6,col:'#bfe6ff',draw:(c,X,Y,r,o)=>drawTobiuo(c,X,Y,r,o.dir,o.t),
-    note:'ときどき出る、跳ねながら速く横切る魚。当てると、いちばん下の1段が消えて、1列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。'},
+    note:'ときどき出る、跳ねながら速く横切る魚。当てると、下の2段が消えて、2列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。'},
   sayori:{name:'サヨリ',w:1,move:'swim',spd:4.6,lv:.15,r:.32,hit:.5,tide:0,ammo:0,help:'bar',cpu:.6,col:'#e6f0f5',draw:(c,X,Y,r,o)=>drawSayori(c,X,Y,r,o.dir,o.t),
     note:'ときどき出る、細長くて速い魚。当てると、次のガラス片の前に棒のガラス片が1つ入ります。'},
   school:{name:'魚の群れ',w:1.5,move:'swim',spd:2,lv:.1,r:.23,hit:.45,tide:.5,ammo:0,group:4,cpu:1,col:'#9fdcff',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#9fdcff','#5aa8d8'),
@@ -1052,16 +1055,20 @@ function hitTgt(f,x,y){const T=TARGETS[f.kind];f.gone=true;fishes=fishes.filter(
   if(T.ammo&&ammo<MAXA){ammo=Math.min(MAXA,ammo+T.ammo);fx.push({k:'m',x:f.x,y:f.y+.6,t:0,life:.8,txt:`+${T.ammo}発`})}
   fx.push({k:'h',x,y,t:0,life:.3});burst(f.x,f.y,T.col,12);fx.push({k:'s',x:f.x,y:f.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p});miniSnd(streak);
   if(VS&&T.tide)addTide(T.tide*tideMul());
-  if(T.help==='cut')cutRow();else if(T.help==='bar')giveBar()}
-// トビウオのお助け：いちばん下の1段を消す。おじゃま列（灰色のマス）のある段があれば、そのうち一番下を消す。消える途中の段は選ばない。
-// 点は1列消しと同じ（LINE_PTS[1]×レベル。2026-12-04 RlKu「消えた列はスコアに足されていい」）。「ライン」の数には入れない
+  if(T.help==='cut')cutRows(TOBI_ROWS);else if(T.help==='bar')giveBar()}
+// トビウオのお助け：下の段を n 段消す（2026-12-04 RlKu：1段→2段）。1段ずつ、おじゃま列（灰色のマス）のある段があればそのうち一番下、なければいちばん下を消す。消える途中の段は選ばない。
+// 点は消した段の数の列消しと同じ（LINE_PTS[n]×レベル。2026-12-04 RlKu「消えた列はスコアに足されていい」）。「ライン」の数には入れない
+const TOBI_ROWS=2;
+function cutRows(n){let k=0,yMin=ROWS;for(let i=0;i<n;i++){const y=cutRow();if(y<0)break;k++;yMin=Math.min(yMin,y)}
+  if(!k){say('下の段はからっぽ');return}
+  const p=LINE_PTS[k]*level;score+=p;fx.push({k:'s',x:COLS/2,y:yMin-HID-.3,t:0,life:.9,txt:'+'+p});say(`トビウオ！下の${k}段が消えた`)}
 function cutRow(){const busy=y=>clearing&&clearing.rows.includes(y);let y=-1,yg=-1;
   for(let i=ROWS-1;i>=0;i--){if(busy(i)||!grid[i].some(Boolean))continue;if(y<0)y=i;if(grid[i].includes('G')){yg=i;break}}
-  if(yg>=0)y=yg;if(y<0){say('下の段はからっぽ');return}
+  if(yg>=0)y=yg;if(y<0)return -1;
   for(let x=0;x<COLS;x++)if(grid[y][x])burst(x+.5,y-HID+.5,'#d8fbff',3);
   grid.splice(y,1);grid.unshift(Array(COLS).fill(null));if(clearing)clearing.rows=clearing.rows.map(r=>r<y?r+1:r);
   if(cur&&!fits(cur.m,cur.x,cur.y)&&fits(cur.m,cur.x,cur.y+1))cur.y++;// 下にもぐりこんでいたガラス片は、まわりといっしょに1段下がる
-  const p=LINE_PTS[1]*level;score+=p;fx.push({k:'s',x:COLS/2,y:y-HID-.3,t:0,life:.9,txt:'+'+p});say('トビウオ！下の1段が消えた')}
+  return y}
 // サヨリのお助け：次のガラス片の前に、棒のガラス片を1つ足す（2026-12-04 RlKu：置きかえではなく足す形に）
 function giveBar(){queue.unshift('I');say('サヨリ！次は棒のガラス片')}
 // 魚の絵：丸い体と、ひらひらする尾びれ。dir＝泳ぐ向き（1で右）、body・fin＝体と尾びれの色
