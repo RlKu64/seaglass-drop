@@ -535,14 +535,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
           <tr><th>すべりこみ</th><td>なし</td><td>なし</td><td>あり</td></tr>
           <tr><th>弾</th><td>最初8発・最大25発</td><td>最初8発・最大25発</td><td>最初5発・最大25発</td></tr>
           <tr><th>弾の増え方</th><td>ガラス片2個で1発・1列消すと3発</td><td>ガラス片2個で1発・1列消すと2発</td><td>ガラス片4個で1発・1列消すと3発</td></tr>
-          <tr><th>クラゲの速さ</th><td>ふつう</td><td>ふつう</td><td>ふつう</td></tr>
+          <tr><th>クラゲの速さ</th><td>ふつう</td><td>少し速い</td><td>速い</td></tr>
           <tr><th>2匹同時に出る</th><td>なし</td><td>ときどき</td><td>ときどき</td></tr>
         </tbody>
       </table></div>
       <h3 class="sec">イージー</h3>
       <ul class="rules">
         <li>いちばんやさしいモード。はじめて遊ぶ人向け。</li>
-        <li>ガラス片がとてもゆっくり落ちます。レベル10より先は速くならず、15000点・30000点で速くなることもありません。</li>
+        <li>ガラス片がとてもゆっくり落ちます。レベル10より先は速くならず、15000点・30000点で潮が速くなることもありません。</li>
         <li>ピンクのクラゲのおじゃま列は、4列ずつ同じ列に穴がそろうので、まとめて消しやすくなっています。</li>
         <li>緑のクラゲは、ブロックが8段目まで積み上がっているときだけ、まれに出ます。触れると奥のブロックを3個だけ壊します。ミニ紫クラゲを倒すと、弾がさらに1発増えます。</li>
       </ul>
@@ -551,14 +551,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
         <li>ゆっくり落ちて、一気に落とすも使えるモード。慣れてきた人向け。</li>
         <li>緑のクラゲ・ミニ紫クラゲの決まりはイージーと同じです。</li>
         <li>弾は、ガラス片を2個置くごとに1発、1列消すごとに2発増えます。</li>
-        <li>クラゲがときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
-        <li>30000点を超えて深い海に入ると、ガラス片が少し速くなります。</li>
+        <li>クラゲは少し速く落ち、ときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
+        <li>30000点を超えて深い海に入ると、ガラス片がマスターと同じ速さの式になります。</li>
       </ul>
       <h3 class="sec">マスター</h3>
       <ul class="rules">
         <li>最初から速く落ち、すべりこみも使えるいちばん難しいモード。</li>
         <li>弾は最初5発と少なめ。ガラス片を4個置くごとに1発、1列消すごとに3発増えます。</li>
-        <li>クラゲがときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
+        <li>クラゲは速く落ち、ときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
       </ul>
       <h3 class="sec">対戦（ソロ対戦・オンライン対戦）</h3>
       <ul class="rules">
@@ -609,9 +609,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       </ul>
       <h3 class="sec">速さ</h3>
       <ul class="rules">
-        <li>10ライン消すごとにレベルが上がり、落ちる速さが増します。さらにスコア15000点と30000点で1段階ずつ速くなります。</li>
+        <li>10ライン消すごとにレベルが上がり、落ちる速さが増します（ガラス片とクラゲの速さが上がるのはレベル20まで）。さらにスコア15000点と30000点で潮が速くなり、クラゲの揺れる動きが1段階ずつ速くなります（イージーをのぞく）。</li>
         <li>クラゲの横揺れは、レベルが上がるほど大きくなります。</li>
-        <li><b>深い海</b>：スコア30000点を超えると、背景が暗くなり、クラゲが多く・揺れも大きく、紫のクラゲがよく出るようになります。ノーマルでは、ガラス片の落ちる速さもマスターに近づきます。</li>
+        <li><b>深い海</b>：スコア30000点を超えると、背景が暗くなり、クラゲが多く・揺れも大きく、紫のクラゲがよく出るようになります。ノーマルでは、ガラス片の落ちる速さがマスターと同じ式になります。</li>
         <li>イージーの速さの決まりは「モード」のタブにあります。</li>
       </ul>
     </section>
@@ -676,15 +676,16 @@ let bx=bx0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 //   潮のクラゲが一気に来すぎる → tideN（同日 RlKu：3・5匹では決着がつかない → 前の 2・5・8匹に戻した）＝さざ波・大波・大しけで送る数、tideSlow＝送る間隔の倍率、sendHold＝送られてくるクラゲが待っている間はふつうのクラゲを出さない。2026-12-03 全モード1・3・5匹にしたので tideN は外した（TIDE_ATK の send で決まる）
 // soft＝緑のクラゲが奥3だけを壊す（2026-12-03 表面3はやめた）・ミニを倒すと弾がさらに1発・深い海でガラス片が少し速くなる（deepSlow倍）
 const MODES={easy:{name:'イージー',comboAtk1:true,lineAmmo:3,slow:2.2,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,lvCap:10,comboSec:8,noRush:true,gapFix:true,note:'いちばんやさしい・とてもゆっくり落ちる'},
-  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.6,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:.1,pieceAmmo:2,lineAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1.3,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
-  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1,refund:true,double:.1,pieceAmmo:4,lineAmmo:3,hard:true,comboSec:8,slidein:true,fallCap:449,note:'速く落ちる・すべりこみあり'}};
+  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.2,ammo0:8,max:25,rainSlow:1.5,jspd:1.1,refund:true,double:.1,pieceAmmo:2,lineAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1,lvCap:20,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
+  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1.2,refund:true,double:.1,pieceAmmo:4,lineAmmo:3,hard:true,comboSec:8,slidein:true,fallCap:449,lvCap:20,note:'速く落ちる・すべりこみあり'}};
 // fallCap＝ソロでの1マス落ちる間隔の上限（ミリ秒）。2026-12-04 RlKu「マスターは最初から速く」→ 0.45秒（Lv4・潮1段相当）から始まり、レベルや潮でそれより速くなったら今までどおり。点・レベルは変えない。対戦では使わない
 // 2026-12-04 RlKu：ノーマルは弾をガラス片2個で1発に加えて1列で2発（RlKu「元の増え方とプラスで」）・クラゲがときどき2匹（10%）。マスターは最大25発・ガラス片4個で1発（列の3発はそのまま）・クラゲの速さはふつう・2匹は25%→10%
+// 同日あと（RlKu「ノーマルとマスターの難易度が落ちている」）：ノーマルは落ちる速さ Lv1 1.60→1.20秒・クラゲの速さ1.1倍、マスターはクラゲの速さ1.2倍に戻す（2匹は10%のまま）
 // comboSec＝コンボのゲージの秒数（2026-12-02 RlKu）。列を消すとゲージが満タンになり、切れる前にまた列を消すとコンボがつながる。0なら前の決まり（列を消さずにガラス片を置くと切れる）
 // pieceAmmo＝ガラス片をこの数だけ置くごとに弾1発（そのモードでは、lineAmmo がなければ列を消しても弾は増えない）。0なら「1列消すごとに lineAmmo 発」だけ（今は使っているモードなし）
 // 2026-12-03 RlKu「イージーでも列を消したら弾が手に入ったほうがいい」：イージーは置いて増えるのに加え、1列消すごとに3発（lineAmmo:3）
 // 深い海：スコア DEEP_AT 点を超えると、背景が暗くなり、クラゲの出る間隔が DEEP_GAP 倍、横揺れ +DEEP_SWAY マス、紫の出る割合 DEEP_PURPLE。
-// 深い海でのガラス片の速さは、モードの deepSlow（ノーマルは1.6→1.3倍）
+// 深い海でのガラス片の速さは、モードの deepSlow（ノーマルは1.2→1倍。2026-12-04 RlKu ノーマルを Lv1 1.60→1.20秒にしたので、深い海はマスターの式と同じに）
 const DEEP_AT=30000,DEEP_GAP=.8,DEEP_SWAY=.4,DEEP_PURPLE=1/5;let deep=false,placed=0;
 const ammoRule=m=>MODES[m].pieceAmmo?(MODES[m].lineAmmo?`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発、1列消すごとに${MODES[m].lineAmmo}発増えます。`:`ガラス片を${MODES[m].pieceAmmo}個置くごとに弾が1発増えます（このモードでは、列を消しても弾は増えません）。`):`1列消すごとに弾が${MODES[m].lineAmmo||1}発増えます（このモードでは、ガラス片を置いても弾は増えません）。`;
 // hard＝一気に落とすキー（初期は I。スマホはドロップボタン）で一気に落とせる、slidein＝すべりこみを判定する。一気に落とすはノーマルとマスター、すべりこみはマスターだけ
@@ -727,11 +728,12 @@ function spawn(t){cur=make(t||take());dropAcc=0;lockT=0;lockMoves=0;if(!fits(cur
 function reset1(){$('pmore').hidden=true;grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
 // テストモード：URLの最後に ?test（前の ?check でもよい）を付けて開いたときだけ。左上の「テスト」で条件を入れて、その状況を作る。ベストとランキングに記録しない
 const CHECK=/(^|[?&#])(check|test)/.test(location.search+location.hash);let testNoAuto=false;
-function speed(){const M=MODES[mode],lv=Math.min(level,M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow)*(M.noRush?1:Math.pow(RUSH_RATE,rush));const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
-// スコアが RUSH_AT の点数に届くたびに1段階：落ちる間隔を RUSH_RATE 倍（0.95＝5%速く）。30000点より先は点数で速くならない
-const RUSH_AT=[15000,30000],RUSH_MAX=RUSH_AT.length,RUSH_RATE=.95;let rush=0;
+function speed(){const M=MODES[mode],lv=Math.min(level,M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow);const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
+// スコアが RUSH_AT の点数に届くたびに1段階（潮が速くなる）：クラゲの揺れる速さを RUSH_SWAY ずつ速く（0.05＝5%）。揺れ幅は変えない。30000点より先は点数で速くならない
+// 2026-12-04 RlKu「潮で速くなるのはガラス片ではなく、クラゲの動きだけに」→ 前のガラス片の落ちる間隔 0.95倍/段はやめた
+const RUSH_AT=[15000,30000],RUSH_MAX=RUSH_AT.length,RUSH_SWAY=.05;let rush=0;
 // クラゲの横揺れはレベル（消した列の数）で大きくなる：幅は1レベルごとに+0.3マス、レベル8の2.6マスで頭打ち。速さも同じく上がる
-const swayLv=()=>Math.min(level-1,7),swayAmp=()=>.5+swayLv()*.3+(deep?DEEP_SWAY:0),swayFreq=()=>1.4+swayLv()*.13;
+const swayLv=()=>Math.min(level-1,7),swayAmp=()=>.5+swayLv()*.3+(deep?DEEP_SWAY:0),swayFreq=()=>(1.4+swayLv()*.13)*(MODES[mode].noRush?1:1+RUSH_SWAY*rush);
 // ガラス片が着いてから確定するまでの時間（ミリ秒）。最後の入力から LOCK_DELAY のあいだ入力がなければ確定する。着いている間に動かす・回すと数え直す（15回まで。16回目からは0.1秒で確定）。2026-11-28 に 500→200、2026-11-29 に 200→500 へ戻した（RlKu）
 const LOCK_DELAY=500;
 function touched(){if(!fits(cur.m,cur.x,cur.y+1)&&lockMoves<15){lockT=0;lockMoves++}}
@@ -1075,6 +1077,8 @@ function addGarbage(gap){
 function burst(x,y,col,n){for(let i=0;i<n;i++)fx.push({k:'p',x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.8)*6,t:0,life:.5+Math.random()*.3,col})}
 // 緑のクラゲ：出る割合・落ちる速さの倍率。当たったマスの近く（7×7）から GREEN_BREAK 個をランダムに壊す（おじゃま列は出さない）
 // 妨害になるよう、上にブロックが乗っているマス（埋めにくい穴になる）と、そろいかけの列のマスを選ばれやすくする
+// J_LV_MAX＝クラゲの落ちる速さが上がるのはこのレベルまで（2026-12-04 RlKu「レベルの速さの上限は20で止めていい」。ガラス片はノーマル・マスターの lvCap:20）
+const J_LV_MAX=20;
 const GREEN_CELL_PTS=25,GREEN_RATE=.3,GREEN_SPEED=1.35,GREEN_BREAK=6,JCOL={pink:'#ff9ec4',green:'#6fd48a',purple:'#7f6bff',mini:'#9f90ff'};// 紫は青みの強いすみれ色（ピンクと見分けやすく）
 // 紫のクラゲ：急降下・急上昇しながら落ちる。積み上げか床に触れると、MINI_TIME 秒の間にミニ紫クラゲが MINI_N 匹、上から降る（2匹同時もある）。
 // ミニは小さく、左右に少し揺れて落ちる。落ちた列の一番上に、おじゃまブロック1マス（'P'。消すと点になる）。落ちているガラス片はすり抜ける。
@@ -1101,8 +1105,8 @@ const WARN_TIME=1.5;let warns=[];
 function spawnJ(kind,tough,x0){const A=Math.min(swayAmp(),4);if(x0===undefined)x0=.5+A+Math.random()*Math.max(0,9-2*A);
   if(kind==='purple'&&!(x0<0)){warns.push({x0,t:0});return}// 紫は注意マークのあとで出る
   if(x0<0)x0=-x0-1;
-  jellies.push({x0,ph2:Math.random()*6,p:0,x:5,y:-.6,ph:Math.random()*6,kind,hp:tough?2:1,max:tough?2:1,vy:(.35+level*.06)*(kind==='green'?GREEN_SPEED:1)*MODES[mode].jspd,t:0,mv:0,v:0,mvT:0})}
-function spawnMini(col){jellies.push({x0:col+.5,x:5,y:-.5,p:0,ph:Math.random()*6,kind:'mini',hp:1,max:1,vy:(.35+level*.06)*MODES[mode].jspd,t:0})}
+  jellies.push({x0,ph2:Math.random()*6,p:0,x:5,y:-.6,ph:Math.random()*6,kind,hp:tough?2:1,max:tough?2:1,vy:(.35+Math.min(level,J_LV_MAX)*.06)*(kind==='green'?GREEN_SPEED:1)*MODES[mode].jspd,t:0,mv:0,v:0,mvT:0})}
+function spawnMini(col){jellies.push({x0:col+.5,x:5,y:-.5,p:0,ph:Math.random()*6,kind:'mini',hp:1,max:1,vy:(.35+Math.min(level,J_LV_MAX)*.06)*MODES[mode].jspd,t:0})}
 function placeP(col){let r=0;while(r<ROWS&&!grid[r][col])r++;const y=r-1;if(y<0)return;
   if(cur&&cur.m.some((row,i)=>row.some((v,k)=>v&&cur.x+k===col&&cur.y+i===y)))return;// 落ちているガラス片と重なる所には作らない
   grid[y][col]='P';burst(col+.5,y-HID+.5,COL.P,6)}
