@@ -56,6 +56,9 @@ h1,h2,h3,.pCard b,.go,.tabs button,.modes button{font-feature-settings:"palt"}
  .bFish .f5{animation:bswR 26s linear -20s infinite}
  .bWeed .wk{animation:wsway var(--s) ease-in-out var(--dl) infinite alternate}}
 @keyframes bob{50%{transform:translate(4px,-6px)}}
+/* 背景の魚を撃てる（2026-12-10 RlKu「選択画面の背景の魚を撃ち落とせるように。点や段はいらない、カーソルはそのまま、倒したら消えてコンボの音だけ」）。
+   消えた魚は2〜3秒で画面の端から泳ぎ直す（群れの一部だけ倒したときは次の周）。ロゴの中のクラゲ・アンコウ・ウツボも撃てる */
+.bFish .shot,.tArt .shot{visibility:hidden}
 @keyframes bswR{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw + 40px))}}
 @keyframes bswL{from{transform:translateX(calc(100vw + 40px)) scaleX(-1)}to{transform:translateX(-120px) scaleX(-1)}}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
@@ -2292,6 +2295,95 @@ $('netCode').addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9]
 addEventListener('pagehide',()=>{if(NET.h)netLeave()});
 let pl0='endless';try{pl0=localStorage.getItem('seaglass-play')||'endless'}catch(e){}
 pl0={solo:'endless',vs:'cpu'}[pl0]||pl0;// 前の保存（solo／vs）を新しい名前に
+// 背景の魚を撃つ（タイトル・遊び方を選ぶ・準備の画面）：ボタンや入力欄以外を押した所に魚がいれば消して、コンボの音（続けて倒すと1段ずつ上がる、外すと1段目から）。点・段・カーソルは変えない
+// キー設定の「撃つ」でも、マウスのある所へ撃てる（2026-12-10 RlKu）
+let bgStreak=0;const BG_PAD=[12,20],BG_BACK=[2000,3000];// 当たりの余裕：魚の絵の外側にマウス12px・指20px（2026-12-10 RlKu「判定を少し大きく」6・14→12・20）
+const bgPos={x:-1,y:-1,on:false};
+const bgScr=()=>[...document.querySelectorAll('section.title')].find(t=>!t.hidden);
+function bgShoot(x,y,pad){
+  const parts=[...document.querySelectorAll('.bFish .sw:not(.shot)')].flatMap(w=>{const gs=[...w.querySelectorAll(':scope>svg>g[transform]')];return gs.length?gs.filter(g=>!g.classList.contains('shot')):[w]});
+  const f=parts.find(el=>{const r=el.getBoundingClientRect();return r.width&&x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad});
+  if(!f){bgStreak=0;return}
+  f.classList.add('shot');const w=f.closest('.sw');if(w!==f&&![...w.querySelectorAll(':scope>svg>g[transform]')].some(g=>!g.classList.contains('shot')))w.classList.add('shot');
+  bgKill();
+  if(w.classList.contains('shot'))setTimeout(()=>bgRespawn(w),bgRnd(BG_BACK))}
+const bgRnd=a=>a[0]+Math.random()*(a[1]-a[0]);
+function bgKill(){bgStreak++;const k=who;who=null;comboSnd(bgStreak);who=k}
+// 撃った魚は2〜3秒で、画面の端から泳ぎ直す（2026-12-10 RlKu「もっと湧いてきてもいい」→ 数はそのまま、速く戻る を選んだ）。
+// 動きを最初からにする（最初の途中から始める遅れは外す）。群れは4匹とも倒したときだけ。動きを減らす設定では、その場に戻るだけ
+function bgRespawn(w){w.style.animation='none';void w.offsetWidth;w.style.animation='';w.style.animationDelay='0s';bgPickY(w);bgBack(w)}
+// 出てくる高さ（画面の上からの割合）：魚ごとに2か所。周ごとにどちらかを選び、同じ所は3回まで続く（4回目はもう一方）（2026-12-10 RlKu）
+const BG_YS={f1:[30,50],f2:[16,36],f3:[58,22],f4:[44,62],f5:[68,12]},BG_RUN=3;
+function bgPickY(w){const id=Object.keys(BG_YS).find(c=>w.classList.contains(c));if(!id)return;const ys=BG_YS[id];
+  let i=Math.random()*ys.length|0;const l=w.bgY??0,n=w.bgRun??1;if(i===l&&n>=BG_RUN)i=(l+1)%ys.length;
+  w.bgRun=i===l?n+1:1;w.bgY=i;w.style.setProperty('--y',ys[i]+'%')}
+// ボタン・入力欄・札の上は撃たない。タイトルの絵の描いてある所は、後ろの魚が隠れているので撃たない（絵のすき間は撃てる）。
+// 絵の中のクラゲ・アンコウ・ウツボは、後ろの魚より先に当たりを見る
+const btnBlock=el=>!el||!el.closest||!!el.closest('button,a,input,select,textarea,label,summary,details,[role=button],.pCard,.modes');
+const artBlock=el=>!!el.closest('.tArt')&&!el.matches('svg.tArt');
+function bgTry(x,y,el,pad){if(btnBlock(el))return;if(tShoot(x,y,pad))return;if(artBlock(el))return;bgShoot(x,y,pad)}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){bgPos.x=e.clientX;bgPos.y=e.clientY;bgPos.on=true}},true);
+document.addEventListener('mouseleave',()=>{bgPos.on=false});
+document.addEventListener('pointerdown',e=>{const t=bgScr();if(!t||!e.isPrimary||e.button>0||!t.contains(e.target))return;
+  bgTry(e.clientX,e.clientY,e.target,e.pointerType==='mouse'?BG_PAD[0]:BG_PAD[1])});
+addEventListener('keydown',e=>{const t=bgScr();if(!t||e.repeat||map[e.code]!=='shoot'||padEd||testOpen||capture||notesOpen||optOpen)return;
+  if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(!bgPos.on)return;const el=document.elementFromPoint(bgPos.x,bgPos.y);if(!el||!t.contains(el))return;
+  bgTry(bgPos.x,bgPos.y,el,BG_PAD[0])});
+// ----- タイトルの絵の暗い海（2026-12-10 RlKu「ロゴのクラゲも撃てるように」「暗い海にもチョウチンアンコウとウツボがたまに泳いでくるように」）-----
+// クラゲは1発で消え、3秒で上から降りて戻る。アンコウかウツボのどちらか1匹が、60〜90秒ごとに（選択）絵の中の奥を横切る（約17秒）。
+// アンコウは1発、ウツボは3発（選択。ゲームと同じ：途中の当たりは点滅だけで、音は倒したとき）。テストモードでは最初の1匹が5秒で出る。動きを減らす設定では出さない
+const T_NS='http://www.w3.org/2000/svg',T_DEEP_GAP=[60,90],T_SPD=20,T_FAR=.4,T_RM=matchMedia('(prefers-reduced-motion:reduce)');// T_SPD＝絵の単位／秒（中の幅は286、横切るのに約17秒）。T_FAR＝大きさ（2026-12-10 RlKu「もっと小さく、遠くを泳いで」→ 4割を選んだ。少し暗くしてクラゲの後ろを通す）
+const tDeep={el:null,f:null,wait:0,last:0};
+function tMk(tag,at,par){const e=document.createElementNS(T_NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
+function tAngler(r){const g=tMk('g',{}),s=tMk('g',{},g),tail=tMk('path',{fill:'#4a3a3a'},s);
+  tMk('ellipse',{rx:r*1.05,ry:r*.85,fill:'url(#tAg)'},s);
+  tMk('path',{d:`M${r*1.02} ${-r*.05}L${r*.35} ${r*.28}L${r*.95} ${r*.5}Z`,fill:'#1a0f10'},s);
+  for(let i=0;i<3;i++)tMk('path',{d:`M${r*(.5+i*.17)} ${r*.24+i*r*.06}L${r*(.56+i*.17)} ${r*.12+i*r*.06}L${r*(.62+i*.17)} ${r*.27+i*r*.06}Z`,fill:'#fff'},s);
+  tMk('circle',{cx:r*.42,cy:-r*.35,r:r*.15,fill:'#ffe9a8'},s);tMk('circle',{cx:r*.45,cy:-r*.35,r:r*.08,fill:'#111'},s);
+  tMk('path',{d:`M${r*.2} ${-r*.8}Q${r*.6} ${-r*1.6} ${r*1.1} ${-r*1.25}`,stroke:'#6b5550','stroke-width':Math.max(1,r*.09),fill:'none'},s);
+  const glow=tMk('circle',{cx:r*1.1,cy:-r*1.2,r:r*.55,fill:'#ffe27a',filter:'url(#tGl)'},s),lamp=tMk('circle',{cx:r*1.1,cy:-r*1.2,r:r*.22,fill:'#ffec8c'},s);
+  return{g,s,upd(t){const w=Math.sin(t*8)*r*.15;tail.setAttribute('d',`M${-r*.9} 0L${-r*1.6} ${-r*.55+w}L${-r*1.6} ${r*.55+w}Z`);
+    const pl=.75+.25*Math.sin(t*5);lamp.setAttribute('opacity',pl);glow.setAttribute('opacity',pl*.8)}}}
+function tMoray(r){const g=tMk('g',{}),s=tMk('g',{},g),L=r*5,N=14,body=[],spots=[];
+  for(let i=N;i>=1;i--)body.push([i,tMk('circle',{r:r*(.58-.3*i/N),fill:i%2?'#6f7a3a':'#78843f'},s)]);
+  for(let i=3;i<N;i+=2)spots.push([i,tMk('circle',{r:r*.07,fill:'#3d4420'},s)]);
+  const head=tMk('ellipse',{rx:r*.72,ry:r*.58,fill:'url(#tMg)'},s),mouth=tMk('path',{fill:'#2a1212'},s),eye=tMk('circle',{r:r*.12,fill:'#fff6c8'},s),pup=tMk('circle',{r:r*.06,fill:'#111'},s);
+  const pt=(i,t)=>{const u=i/N;return[L/2-u*L,Math.sin(t*3.2-u*5)*r*.45*(.25+u)]},at=(e,x,y,a='c')=>{e.setAttribute(a+'x',x);e.setAttribute(a+'y',y)};
+  return{g,s,upd(t){for(const[i,c]of body){const[x,y]=pt(i,t);at(c,x,y)}for(const[i,c]of spots){const[x,y]=pt(i,t);at(c,x,y-r*.12)}
+    const[hx,hy]=pt(0,t),op=r*.08;at(head,hx,hy);mouth.setAttribute('d',`M${hx+r*.6} ${hy+r*.05}L${hx+r*.05} ${hy+r*.12-op}L${hx+r*.05} ${hy+r*.12+op}Z`);at(eye,hx+r*.18,hy-r*.18);at(pup,hx+r*.21,hy-r*.18)}}}
+function tDeepInit(){const art=document.querySelector('#title .tArt'),cl=art&&art.querySelector('g[clip-path]'),defs=art&&art.querySelector('defs');if(!cl||!defs)return;
+  const g1=tMk('radialGradient',{id:'tAg',cx:'55%',cy:'30%',r:'70%'},defs);tMk('stop',{offset:0,'stop-color':'#8a6f66'},g1);tMk('stop',{offset:1,'stop-color':'#3f302e'},g1);
+  const g2=tMk('radialGradient',{id:'tMg',cx:'45%',cy:'35%',r:'65%'},defs);tMk('stop',{offset:0,'stop-color':'#c9c27a'},g2);tMk('stop',{offset:1,'stop-color':'#6f7a3a'},g2);
+  const fl=tMk('filter',{id:'tGl',x:'-100%',y:'-100%',width:'300%',height:'300%'},defs);tMk('feGaussianBlur',{stdDeviation:1.5},fl);
+  tDeep.el=tMk('g',{class:'tDeep',opacity:.6},null);cl.insertBefore(tDeep.el,cl.querySelector('.j1'));tDeep.wait=CHECK?5000:bgRnd(T_DEEP_GAP)*1000;requestAnimationFrame(tDeepTick)}
+function tDeepSpawn(){const k=Math.random()<.5?'angler':'utsubo',dir=Math.random()<.5?1:-1,o=k==='angler'?tAngler(13*T_FAR):tMoray(11*T_FAR);
+  tDeep.f={k,o,dir,t:0,x:dir>0?-45:345,y:k==='angler'?55+Math.random()*115:35+Math.random()*135,hp:k==='angler'?1:3,hurt:0};tDeep.el.appendChild(o.g);tDeepPos()}
+function tDeepPos(){const f=tDeep.f;f.o.upd(f.t);f.o.g.setAttribute('transform',`translate(${f.x} ${f.y})`);f.o.s.setAttribute('transform',`scale(${f.dir} 1)`)}
+function tDeepEnd(){if(tDeep.f)tDeep.f.o.g.remove();tDeep.f=null;tDeep.wait=bgRnd(T_DEEP_GAP)*1000}
+function tDeepTick(now){requestAnimationFrame(tDeepTick);const ms=now-(tDeep.last||now),dt=Math.min(.1,ms/1000);tDeep.last=now;
+  const t=$('title');if(!t||t.hidden)return;const f=tDeep.f;
+  if(!f){if(T_RM.matches)return;tDeep.wait-=ms;if(tDeep.wait<=0)tDeepSpawn();return}
+  f.t+=dt;f.x+=f.dir*T_SPD*dt;if(f.hurt>0){f.hurt-=dt;if(f.hurt>0)f.o.g.setAttribute('opacity',Math.floor(f.hurt*20)%2?.25:1);else f.o.g.removeAttribute('opacity')}
+  tDeepPos();if(f.dir>0?f.x>345:f.x<-45)tDeepEnd()}
+// 絵の中の的に当たったか（枠の中だけ。枠の外にはみ出した所は見えないので当たらない）
+// 撃ったクラゲは3秒で、枠の上からスッと元の場所へ降りてくる（2026-12-10 RlKu）。動きを減らす設定では、その場に出るだけ
+const T_J_BACK=3000,T_J_DROP=600;
+function tJellyBack(j){j.classList.remove('shot');const g=j.firstElementChild;if(!g||T_RM.matches||!g.animate)return;
+  const m=(g.getAttribute('transform')||'').match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)(?:\s*scale\(([-\d.]+)\))?/);if(!m)return;
+  const x=+m[1],y=+m[2],k=+(m[3]||1),tr=yy=>`translate(${x}px,${yy}px) scale(${k})`;
+  g.animate([{transform:tr(-30)},{transform:tr(y)}],{duration:T_J_DROP,easing:'cubic-bezier(.2,.8,.3,1)'})}
+function tShoot(x,y,pad){const t=$('title');if(!t||t.hidden)return false;const art=t.querySelector('.tArt');if(!art)return false;
+  const inR=(el,p)=>{const r=el.getBoundingClientRect();return r.width&&x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p};
+  if(!inR(art.querySelector('rect'),0))return false;
+  const f=tDeep.f;if(f&&inR(f.o.g,pad)){if(--f.hp>0)f.hurt=.4;else{tDeepEnd();bgKill()}return true}
+  const j=[...art.querySelectorAll('.j1,.j2,.j3')].find(j=>!j.classList.contains('shot')&&inR(j,pad));
+  if(j){j.classList.add('shot');bgKill();setTimeout(()=>tJellyBack(j),T_J_BACK);return true}
+  return false}
+tDeepInit();
+// 次の周（画面の端から泳ぎ出すとき）に戻す
+function bgBack(w){w.classList.remove('shot');w.querySelectorAll('.shot').forEach(g=>g.classList.remove('shot'))}
+document.querySelectorAll('.bFish .sw').forEach(w=>w.addEventListener('animationiteration',e=>{if(e.target===w){bgPickY(w);bgBack(w)}}));
 cpuReady=true;setCpuLv(CPU_OF[mode]);tuneInit();setPlay(pl0,true);
 grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));queue=[];hud();
 size();drawSide();requestAnimationFrame(loop);
