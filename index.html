@@ -1693,6 +1693,9 @@ addEventListener('keydown',e=>{
   if(testOpen){if(e.code==='Escape'){e.preventDefault();closeTest()}return}
   if(capture&&optOpen){takeKey(e);return}
   if(notesOpen){if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.preventDefault();closeNotes()}return}
+  // オプションの入力欄（アカウントの名前・パスワードなど）に打っている間は、ゲームの操作として受け取らない（2026-12-10 RlKu
+  // 「アカウントを作るときに一時停止のキーを押すとメニューに戻ってしまう」）。Esc は入力欄から抜けるだけ
+  if(optOpen&&e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')){if(e.code==='Escape'){e.preventDefault();e.target.blur()}return}
   if(optOpen){if(e.code==='Escape'||map[e.code]==='pause'){e.preventDefault();closeOpt()}return}
   if(e.target===$('nameI')){if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submitName()}return}
   if(selOn){const bs=[...document.querySelectorAll('#playSel [data-p]')],k=bs.indexOf(document.activeElement);
