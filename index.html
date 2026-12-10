@@ -185,10 +185,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .keys{margin:0;padding:0;list-style:none;font-size:13px;color:var(--mute);line-height:1.7}
 .keys kbd{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border-radius:5px;padding:0 5px}
-.pad{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:4px auto 0;padding:0 12px 20px}/* 下の余白は内側に（外の余白だとページの外にはみ出して、上下に動いてしまう） */
-.pad button{min-height:56px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:22px;font-weight:800;touch-action:none}
-.pad button:active{background:rgba(255,255,255,.22)}
-.pad .wide{grid-column:span 2;font-size:16px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .opt{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,20,26,.7);backdrop-filter:blur(4px)}
 .opt[hidden]{display:none}
@@ -321,8 +317,51 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 .tools button{flex:1;min-height:44px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:14px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;max-width:720px;margin:0 auto}
-@media (pointer:coarse),(max-width:700px){.pad{display:grid}.hidek{display:none}}
+/* 潮の行は盤面の幅に合わせる（中身の長さで盤面の列を広げない。広がると盤面と右の欄が重なる） */
+.tideRow{width:0;min-width:100%}
+
+/* ===================== スマホ版だけ（ここから） =====================
+   スマホ（指で操作する端末か、幅700px以下）のときだけ効くものをここにまとめる。PC版の見た目はこの上で決める。
+   スクリプトの「スマホ版だけ」の節と、メモ「シーグラス・ドロップ_スマホ版」も合わせて見る */
+/* 下の操作ボタン。PCでは出さない */
+.pad{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:4px auto 0;padding:0 12px 20px}/* 下の余白は内側に（外の余白だとページの外にはみ出して、上下に動いてしまう） */
+.pad button{min-height:56px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:22px;font-weight:800;touch-action:none}
+.pad button:active{background:rgba(255,255,255,.22)}
+.pad .wide{grid-column:span 2;font-size:16px}
+/* ボタンを好きな場所に置いたとき（2026-12-10 RlKu）：画面に固定。タイトルや準備の画面（重なり9）とオプション（20）より下 */
+.pad.free button{position:fixed;z-index:5;margin:0;background:rgba(10,70,82,.72);backdrop-filter:blur(2px)}
+/* ボタンの配置を変えている間：画面を暗くして、ボタンだけ動かせるように */
+.padShade{position:fixed;inset:0;z-index:30;background:rgba(2,20,26,.55)}.padShade[hidden]{display:none}
+.padBar{position:fixed;left:8px;right:8px;top:8px;z-index:32;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:14px;background:#063a45;border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center}.padBar[hidden]{display:none}
+.padBar p{margin:0;font-size:14px;line-height:1.5}
+.padBar div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.padBar button{min-height:44px;padding:0 16px;border-radius:10px;background:rgba(255,255,255,.12);font-weight:800;font-size:14px}.padBar .go2{background:var(--ink);color:var(--deep)}
+.pad.edit button{z-index:31;outline:2px dashed rgba(255,255,255,.55);outline-offset:2px;cursor:grab}.pad.edit button[hidden]{display:block}
+.pad.edit button.drag{background:rgba(255,138,115,.45);cursor:grabbing}
+/* オプションのタブ：スマホでは「キー設定」の代わりに「ボタン配置」 */
+.tabs [data-t=pad]{display:none}
+.padTools{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.padTools button{min-height:44px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-weight:700}.padTools .go{background:var(--coral);border:0}
+.padMsg{min-height:1.4em;margin:0;color:var(--coral);font-size:14px}
+@media (pointer:coarse),(max-width:700px){.pad{display:grid}.hidek{display:none}.tabs [data-t=pad]{display:inline-block}.tabs [data-t=keys]{display:none}}
 @media (max-width:520px){.housing{grid-template-columns:minmax(0,72px) auto minmax(0,72px);gap:6px}.panel{padding:6px;border-radius:10px}.stat b{font-size:16px}.well{padding:6px;--fp:6px}.cf{width:3px}.cf.l{left:1.5px}.cf.r{right:1.5px}.overlay{inset:6px}.tools{flex-direction:column}}
+/* スマホ幅の対戦（ソロ対戦・オンライン対戦で同じ。2026-12-10 RlKu）：エンドレスと同じ3列にして、相手の盤面は右の欄の下に小さく。
+   相手の欄はスクリプト（size）が右の欄の中へ移す。.cmp はそのときに付く */
+.housing.vs.cmp{grid-template-columns:minmax(0,72px) auto minmax(0,72px)}
+.housing.cmp .rival{gap:6px}.housing.cmp .rival .well{padding:5px}
+.housing.cmp .who{flex-direction:column;align-items:flex-start;gap:0}
+.rvS2{display:none}
+/* 右の欄が盤面より長くならないように、相手のスコアは名前の欄にまとめる（PCは「相手のスコア」の欄） */
+.housing.cmp .rival>.stat{display:none}.housing.cmp .who{display:flex;padding:6px}.housing.cmp .rvS2{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.housing.cmp .who b:first-child{font-size:11px;color:var(--mute);font-weight:700}
+.housing.cmp .who span{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.housing.cmp .rvNet{font-size:11px}
+/* スマホは縦でだけ遊ぶ（2026-12-10 RlKu）：横にしたら案内で全体をおおう。高さ500px以下の指の端末だけ（タブレットは横でも遊べる） */
+.portrait{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,#0a4a55 0%,var(--bg) 55%,var(--deep) 100%)}
+.portrait b{font-size:20px}.portrait p{margin:0;color:var(--mute);font-size:14px}
+.portrait svg{width:56px;height:56px;color:var(--ink)}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){.portrait{display:flex}}
+/* ===================== スマホ版だけ（ここまで） ===================== */
 </style>
 </head>
 <body>
@@ -440,7 +479,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
     <div class="tools"><button id="pauseB">一時停止</button><button id="giveB" hidden>降参</button></div>
   </div>
   <div class="rival" id="rival" hidden>
-    <div class="panel who"><b>相手</b><span id="rvLv">ふつう</span></div><p class="rvNet" id="rvNet" hidden></p>
+    <div class="panel who"><b>相手</b><span id="rvLv">ふつう</span><b class="rvS2" id="rvScore2">0</b></div><p class="rvNet" id="rvNet" hidden></p>
     <div class="well"><canvas id="rboard"></canvas></div>
     <div class="rtide" title="潮のゲージ（相手）"><div class="tbar"><i id="tideCpu"></i></div><b class="stk" id="stkCpu">○○○</b></div>
     <div class="panel stat"><span>相手のスコア</span><b id="rvScore">0</b></div>
@@ -455,9 +494,12 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
   <button data-a="right" aria-label="右へ">▶</button>
   <button data-a="cw" aria-label="右回転">⟳</button>
 </div>
+<div class="portrait" id="portrait" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18.5" r="1" fill="currentColor"/></svg><b>スマホを縦にしてください</b><p>シーグラス・ドロップは、スマホでは縦の画面で遊びます</p></div>
+<div class="padShade" id="padShade" hidden></div>
+<div class="padBar" id="padBar" hidden role="dialog" aria-label="ボタンの配置"><p>ボタンを指でずらして置いてください</p><div><button type="button" class="go2" id="padOk">決定</button><button type="button" id="padDef">初期の配置</button><button type="button" id="padNo">やめる</button></div></div>
 <div class="opt" id="opt" hidden role="dialog" aria-modal="true" aria-labelledby="optT"><div class="optBox">
   <div class="optHead"><h2 id="optT">オプション</h2><button id="optX" type="button">閉じる</button></div>
-  <div class="tabs" role="tablist"><button role="tab" data-t="keys" aria-selected="true">キー設定</button><button role="tab" data-t="sound" aria-selected="false">音</button><button role="tab" data-t="how" aria-selected="false">遊び方</button><button role="tab" data-t="mode" aria-selected="false">モード</button><button role="tab" data-t="rules" aria-selected="false">システムルール</button><button role="tab" data-t="hist" aria-selected="false">歴代ランキング</button><button role="tab" data-t="acct" aria-selected="false">アカウント</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-t="keys" aria-selected="true">キー設定</button><button role="tab" data-t="pad" aria-selected="false">ボタン配置</button><button role="tab" data-t="sound" aria-selected="false">音</button><button role="tab" data-t="how" aria-selected="false">遊び方</button><button role="tab" data-t="mode" aria-selected="false">モード</button><button role="tab" data-t="rules" aria-selected="false">システムルール</button><button role="tab" data-t="hist" aria-selected="false">歴代ランキング</button><button role="tab" data-t="acct" aria-selected="false">アカウント</button></div>
   <div class="optBody">
     <section data-t="keys">
       <p class="kbNote">変えたい操作のキーを押してから、使いたいキーを押してください。Delete で外せます。Esc は一時停止・閉じる用で変えられません。</p>
@@ -471,6 +513,12 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
         <li>「撃つ」キーは、マウスの照準（盤面の上の白い丸）の所に撃ちます。照準が盤面の外にあるときは撃てません</li>
         <li>スマホ：下のボタンで操作、盤面をタップで撃つ</li>
       </ul>
+    </section>
+    <section data-t="pad" hidden>
+      <p class="kbNote">下の操作ボタンを、指でずらして押しやすい所に置けます。置いた場所はこの端末に保存されます（PCのキー設定とは別）。</p>
+      <div class="padTools"><button type="button" class="go" id="padEdB">ボタンの配置を変える</button><button type="button" id="padResetB">初期の配置に戻す</button></div>
+      <p class="padMsg" id="padMsg" aria-live="polite"></p>
+      <ul class="keys"><li>盤面をタップすると、その所へ撃ちます</li><li>潮を撃ち出すのは、盤面の下の「撃ち出す」です</li></ul>
     </section>
     <section data-t="sound" hidden>
       <p class="kbNote">音の大きさは、この端末に保存されます。0にすると鳴りません。</p>
@@ -1023,7 +1071,7 @@ function renderHist(){const box=$('histBox'),m=histMode||mode;box.replaceChildre
   else{const ol=document.createElement('ol');for(const[r,i]of list)ol.append(rankRow(r,i,-1));d.append(ol)}
   box.append(d)}
 let optOpen=false,optBack=null;
-function openOpt(tab){if(state==='play')pause();if(tab)showTab(tab);optOpen=true;optBack=document.activeElement;capture=null;kbMsg('');renderKeys();histMode=null;renderHist();renderSnd();drawHowJ();$('opt').hidden=false;$('optX').focus()}
+function openOpt(tab){if(state==='play')pause();if(tab)showTab(tab);padTabFix();padMsg('');optOpen=true;optBack=document.activeElement;capture=null;kbMsg('');renderKeys();histMode=null;renderHist();renderSnd();drawHowJ();$('opt').hidden=false;$('optX').focus()}
 function closeOpt(){optOpen=false;capture=null;$('opt').hidden=true;if(optBack&&optBack.focus)optBack.blur()}
 function renderSnd(){$('sSe').value=snd.se;$('sSeV').textContent=snd.se;$('sBgm').value=snd.bgm;$('sBgmV').textContent=snd.bgm;$('sMute').setAttribute('aria-pressed',snd.mute);$('sMsg').textContent=''}
 const ST_JA={running:'動いている',suspended:'止まっている',interrupted:'ほかに止められている',closed:'閉じている'};
@@ -1340,7 +1388,7 @@ function drawFx(c,dt){
 }
 function hud(){comboHud();const st=RUSH_AT.filter(v=>score>=v).length;if(state==='play'&&st>rush){rush=st;if(!MODES[mode].noRush)fx.push({k:'m',x:COLS/2,y:(ROWS-HID)/2,t:0,life:1.6,txt:rush>=RUSH_MAX?'潮の流れ 最大！':`潮が速くなった！ ${rush}/${RUSH_MAX}`})}
   if(state==='play'&&!deep&&score>=DEEP_AT){deep=true;say('深い海に入った！','クラゲが増えてきた')}
-  if(quiet()){$('rvScore').textContent=score.toLocaleString();return}
+  if(quiet()){$('rvScore').textContent=$('rvScore2').textContent=score.toLocaleString();return}
   const PA=MODES[mode].pieceAmmo;$('ammoN').textContent=!PA?`列を消すと＋${MODES[mode].lineAmmo||1}`:ammo>=MAXA?'満タン':`あと${PA-placed}個で＋1`;
   $('ammo').textContent=`${ammo} / ${MAXA}`;$('score').textContent=score.toLocaleString();$('level').textContent=level;$('lines').textContent=lines;$('best').textContent=Math.max(best,score).toLocaleString()}
 
@@ -1406,13 +1454,15 @@ function drawSide(){if(quiet())return;mini(hx,hc,[held]);mini(nx,nc,queue.slice(
 const TIDE_ROW_H=40;
 function size(){
   const narrow=innerWidth<520,side=narrow?72:120,pad=narrow?6:10;
-  const availW=innerWidth-2*side-(narrow?12:40)-2*pad-16,avH=innerHeight-(matchMedia('(pointer:coarse),(max-width:700px)').matches?250:110)-2*pad-(VS?TIDE_ROW_H:0);// 対戦は盤面の下の潮の行の分を引く
-  cell=Math.max(14,Math.floor(Math.min((availW-(VS?40:0))/(COLS*(VS?1.55:1)),avH/(ROWS-HID),34)));rcell=Math.max(8,Math.floor(cell*.55));
+  // cmp＝スマホ幅の対戦：相手の盤面を右の欄の下に小さく入れる（スマホ版だけの節の phoneVS）。wide＝相手の盤面を横に並べる（PC）
+  const cmp=VS&&narrow,wide=VS&&!cmp;phoneVS(cmp);
+  const availW=innerWidth-2*side-(narrow?12:40)-2*pad-16,avH=innerHeight-(PHONE()?250:110)-2*pad-(VS?TIDE_ROW_H:0);// 対戦は盤面の下の潮の行の分を引く。スマホは下のボタンの分も引く
+  cell=Math.max(14,Math.floor(Math.min((availW-(wide?40:0))/(COLS*(wide?1.55:1)),avH/(ROWS-HID),34)));rcell=cmp?Math.max(4,Math.floor((side-12)/COLS)):Math.max(8,Math.floor(cell*.55));
   const d=devicePixelRatio||1,W=COLS*cell,H=(ROWS-HID)*cell;
   // 見出し（最長は「モードを選んでスタート」11文字）が盤面の幅に1行で入る大きさにする
   $('ov').style.setProperty('--tfs',Math.max(14,Math.min(28,Math.floor((W-36)/11.5)))+'px');
   bc.width=W*d;bc.height=H*d;bc.style.width=W+'px';bc.style.height=H+'px';bx0.setTransform(d,0,0,d,0,0);
-  const RW=COLS*rcell,RH=(ROWS-HID)*rcell;rc.width=RW*d;rc.height=RH*d;rc.style.width=RW+'px';rc.style.height=RH+'px';$('rival').style.width=(RW+12)+'px';rbx.setTransform(d,0,0,d,0,0);
+  const RW=COLS*rcell,RH=(ROWS-HID)*rcell;rc.width=RW*d;rc.height=RH*d;rc.style.width=RW+'px';rc.style.height=RH+'px';$('rival').style.width=cmp?'':(RW+12)+'px';rbx.setTransform(d,0,0,d,0,0);
   if(queue)drawSide();if(grid)draw(0);
 }
 
@@ -1515,6 +1565,7 @@ function takeKey(e){e.preventDefault();e.stopPropagation();const{a,i}=capture;
   binds[a][i]=e.code;capture=null;saveKeys();kbMsg(moved?`${keyName(e.code)} を「${moved}」から移しました`:`${keyName(e.code)} にしました`);renderKeys()}
 buildMap();
 addEventListener('keydown',e=>{
+  if(padEd){if(e.code==='Escape'){e.preventDefault();padEnd(false)}return}
   if(testOpen){if(e.code==='Escape'){e.preventDefault();closeTest()}return}
   if(capture&&optOpen){takeKey(e);return}
   if(optOpen){if(e.code==='Escape'||map[e.code]==='pause'){e.preventDefault();closeOpt()}return}
@@ -1538,9 +1589,59 @@ addEventListener('keydown',e=>{
   const a=map[e.code];if(!a)return;e.preventDefault();if(e.repeat)return;press(a)});
 addEventListener('keyup',e=>{if(e.target===$('nameI')||optOpen||testOpen)return;const a=map[e.code];if(a)release(a)});
 addEventListener('blur',()=>{keys.left=keys.right=keys.down=false;dasDir=0;if(state==='play'&&!ONLINE)pause()});
-for(const b of $('pad').querySelectorAll('button')){const a=b.dataset.a;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);press(a)});
-  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>release(a))}
+// ===================== スマホ版だけ（ここから） =====================
+// スマホ（指で操作する端末か、幅700px以下）のときだけ使うもの。CSS の「スマホ版だけ」と、メモ「シーグラス・ドロップ_スマホ版」も合わせて見る。
+// ・下の操作ボタン（押す・離す）と、ボタンを好きな場所に置く設定（2026-12-10 RlKu「キー配置の代わりにボタンの位置をスライドして固定」）
+// ・スマホ幅の対戦の並べ方（phoneVS。size から呼ぶ）
+// 保存：ボタンの場所は seaglass-pad（PCのキー設定 seaglass-keys とは別）。{v:1,b:{操作:{x,y,w,h}}}。x・y はボタンの中心で、画面の幅・高さに対する割合（0〜1）。w・h は px
+function PHONE(){return matchMedia('(pointer:coarse),(max-width:700px)').matches}
+// スマホ幅の対戦：相手の名前とスコアの欄（.who と つながりの知らせ）は左の欄の下へ、相手の盤面は右の欄の下へ分けて置く（どちらの欄も盤面より長くならないように）
+const rvWho=document.querySelector('#rival .who'),rvNetEl=$('rvNet');
+function phoneVS(on){const h=document.querySelector('.housing'),r=$('rival'),sides=h.querySelectorAll(':scope>.side');h.classList.toggle('cmp',on);
+  if(on){if(r.parentElement!==sides[1])sides[1].append(r);if(rvWho.parentElement!==sides[0])sides[0].append(rvWho,rvNetEl)}
+  else{if(r.parentElement!==h)h.append(r);if(rvWho.parentElement!==r)r.prepend(rvWho,rvNetEl)}}
+const PAD_KEY='seaglass-pad';let padPos=null,padEd=null;// padEd＝配置を変えている間 {pos,drag,def}
+try{const o=JSON.parse(localStorage.getItem(PAD_KEY)||'null');if(o&&o.v===1&&o.b&&typeof o.b==='object')padPos=o.b}catch(e){}
+const padBtns=()=>[...$('pad').querySelectorAll('button')];
+function padMsg(t){$('padMsg').textContent=t}
+function padTabFix(){const sel=document.querySelector('.tabs [aria-selected=true]'),t=sel&&sel.dataset.t;if(PHONE()&&t==='keys')showTab('pad');else if(!PHONE()&&t==='pad')showTab('keys')}
+// 1つのボタンを置く（画面からはみ出さないように）
+function padPut(b,q){const w=Math.min(q.w,innerWidth-8),h=Math.min(q.h,innerHeight-8);b.style.width=w+'px';b.style.height=h+'px';
+  b.style.left=Math.round(Math.max(4,Math.min(innerWidth-w-4,q.x*innerWidth-w/2)))+'px';b.style.top=Math.round(Math.max(4,Math.min(innerHeight-h-4,q.y*innerHeight-h/2)))+'px'}
+function padApply(pos){$('pad').classList.toggle('free',!!pos);
+  for(const b of padBtns()){const q=pos&&pos[b.dataset.a];if(q)padPut(b,q);else b.style.left=b.style.top=b.style.width=b.style.height=''}}
+// 初期の並び（下に4列）での場所を測る
+function padMeasure(){const pd=$('pad');pd.classList.remove('free');for(const b of padBtns())b.style.left=b.style.top=b.style.width=b.style.height='';
+  const pos={};for(const b of padBtns()){const r=b.getBoundingClientRect();pos[b.dataset.a]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,w:Math.round(r.width),h:Math.round(r.height)}}return pos}
+function padEdit(){if(ONLINE&&state==='play'){padMsg('オンライン対戦の勝負中は変えられません');return}
+  closeOpt();$('pad').classList.add('edit');const pos=padPos?JSON.parse(JSON.stringify(padPos)):padMeasure();
+  for(const b of padBtns())if(!pos[b.dataset.a]){const r=b.getBoundingClientRect();pos[b.dataset.a]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,w:Math.round(r.width)||80,h:Math.round(r.height)||56}}
+  padEd={pos,drag:null,def:!padPos};padApply(pos);$('padShade').hidden=$('padBar').hidden=false}
+// ok＝決定。初期の配置のまま決定したら、保存を消して初期の並びに戻す（画面の大きさが変わっても崩れないように）
+function padEnd(ok){if(!padEd)return;const e=padEd;padEd=null;$('pad').classList.remove('edit');$('padShade').hidden=$('padBar').hidden=true;
+  for(const b of padBtns())b.classList.remove('drag');
+  if(ok){padPos=e.def?null:e.pos;try{if(padPos)localStorage.setItem(PAD_KEY,JSON.stringify({v:1,b:padPos}));else localStorage.removeItem(PAD_KEY)}catch(x){}}
+  padApply(padPos);openOpt('pad');padMsg(ok?(padPos?'ボタンの配置を保存しました':'初期の配置にしました'):'')}
+function padReset(){padPos=null;try{localStorage.removeItem(PAD_KEY)}catch(e){}padApply(null);padMsg('初期の配置に戻しました')}
+for(const b of padBtns()){const a=b.dataset.a;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);
+    if(padEd){const r=b.getBoundingClientRect();padEd.drag={b,a,dx:e.clientX-(r.left+r.width/2),dy:e.clientY-(r.top+r.height/2)};b.classList.add('drag');return}
+    press(a)});
+  b.addEventListener('pointermove',e=>{const d=padEd&&padEd.drag;if(!d||d.b!==b)return;const q=padEd.pos[a];
+    q.x=Math.max(0,Math.min(1,(e.clientX-d.dx)/innerWidth));q.y=Math.max(0,Math.min(1,(e.clientY-d.dy)/innerHeight));padEd.def=false;padPut(b,q)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{
+    if(padEd){if(padEd.drag&&padEd.drag.b===b){padEd.drag=null;b.classList.remove('drag');padPut(b,padEd.pos[a])}return}
+    release(a)})}
+$('padEdB').addEventListener('click',padEdit);$('padResetB').addEventListener('click',padReset);
+$('padOk').addEventListener('click',()=>padEnd(true));$('padNo').addEventListener('click',()=>padEnd(false));
+$('padDef').addEventListener('click',()=>{if(!padEd)return;padEd.pos=padMeasure();padEd.def=true;padApply(padEd.pos)});
+addEventListener('resize',()=>padApply(padEd?padEd.pos:padPos));
+padApply(padPos);
+// スマホを横にしたら、遊んでいる途中なら一時停止（案内の画面は CSS の .portrait が出す）
+const LAND_MQ=matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+function landChk(){if(LAND_MQ.matches&&state==='play'&&!ONLINE)pause()}
+LAND_MQ.addEventListener?.('change',landChk);addEventListener('resize',landChk);
+// ===================== スマホ版だけ（ここまで） =====================
 $('ovB').addEventListener('click',()=>{if(ONLINE){netNext();return}quitAsk==='title'?showTitle():quitAsk?over(true):state==='pause'?pause():(VS||startSnd(),reset())});
 $('quitNo').addEventListener('click',e=>{e.currentTarget.blur();cancelQuit()});
 $('quitB').addEventListener('click',e=>{e.currentTarget.blur();askQuit()});
@@ -2009,7 +2110,7 @@ function netDec(str){let b;try{b=JSON.parse(str)}catch(e){return}if(!b||typeof b
   p.score=num(b.s,0,1e9)|0;p.lines=num(b.l,0,1e6)|0;p.level=num(b.v,1,99)|0;p.garb=num(b.gb,0,99)|0;p.tide=num(b.td,0,TIDE_MAX);p.stock=num(b.sk,0,TIDE_STOCK)|0;p.flood=num(b.fl,0,1e5);
   p.jellies=(Array.isArray(b.j)?b.j:[]).slice(0,24).filter(Array.isArray).map(o=>({kind:PAL[o[0]]?o[0]:'pink',x:num(o[1],-2,COLS+2),y:num(o[2],-2,ROWS+2),hp:num(o[3],0,9),max:num(o[4],1,9),sent:!!o[5],t:num(o[6],0,1e6)}));
   p.fishes=(Array.isArray(b.f)?b.f:[]).slice(0,12).filter(o=>Array.isArray(o)&&TARGETS[o[0]]).map(o=>({kind:o[0],x:num(o[1],-3,COLS+3),y:num(o[2],-3,ROWS+3),dir:o[3]<0?-1:1,t:num(o[4],0,1e6)}));
-  $('rvScore').textContent=p.score.toLocaleString()}
+  $('rvScore').textContent=$('rvScore2').textContent=p.score.toLocaleString()}
 // 自分が積み上がった（quit＝降参）
 function netDie(quit){if(NET.myEnd)return;state='over';cur=null;NET.myEnd={t:Math.round(roundT),q:quit?1:0};netSet({e:NET.myEnd,b:netEnc()});
   $('ovT').textContent=quit?'降参しました':'判定中…';$('ovP').textContent='';$('ovB').hidden=true;$('toTitle').hidden=$('toPrep').hidden=true;$('ov').hidden=false;netResult()}
