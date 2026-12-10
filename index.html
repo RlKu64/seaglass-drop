@@ -396,7 +396,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
   <div class="tRow"><small>穴を同じ列にする（4列消しやコンボの練習に）</small></div>
   <label class="tRow">今のガラス片<select id="tPiece"><option value="">ランダム</option><option>I</option><option>O</option><option>T</option><option>S</option><option>Z</option><option>J</option><option>L</option></select></label>
   <div class="tH">クラゲ</div>
-  <label class="tRow">すぐ出す<select id="tNow"><option value="">なし</option><option value="pink">ピンク</option><option value="green">緑</option><option value="purple">紫</option><option value="mini">ミニ紫の雨</option></select></label>
+  <label class="tRow">すぐ出す<select id="tNow"><option value="">なし</option><option value="pink">ピンク</option><option value="green">緑</option><option value="purple">紫</option><option value="mini">ミニ紫の雨</option><option value="angler">アンコウ</option><option value="utsubo">ウツボ</option></select></label>
   <label class="tRow">次のクラゲ<select id="tNextJ"><option value="">ランダム</option><option value="pink">ピンク</option><option value="green">緑</option><option value="purple">紫</option></select></label>
   <label class="tRow">自動で出さない<input type="checkbox" id="tNoAuto"></label>
   <div class="tRow"><small>入れると、クラゲは「すぐ出す」のぶんだけ</small></div>
@@ -557,6 +557,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <div class="howJ"><canvas data-j="sayori" width="52" height="52"></canvas><div><b>サヨリ</b>：ときどき出る、細長くて速い魚。当てると、次のガラス片の前に棒のガラス片が1つ入ります。</div></div>
       <div class="howJ"><canvas data-j="school" width="52" height="52"></canvas><div><b>魚の群れ</b>：小さな魚が4匹並んで泳ぎます。1匹ごとに潮が半分たまり、続けて当てると連続ボーナスが伸びます。</div></div>
       <div class="howJ"><canvas data-j="bubble" width="52" height="52"></canvas><div><b>泡</b>：下から浮かんできます。割ると弾が2発増えます（潮はたまりません）。</div></div>
+      <h3 class="sec">さらに深い海の敵（ノーマル・マスター、80000点から）</h3>
+      <div class="howJ"><canvas data-j="angler" width="52" height="52"></canvas><div><b>チョウチンアンコウ</b>：ゆっくり横切ります。いる間は盤面の上のほうが暗くなります（提灯のまわりだけ明るい）。当てると明るさが戻ります。</div></div>
+      <div class="howJ"><canvas data-j="utsubo" width="52" height="52"></canvas><div><b>ウツボ</b>：積み上げのすぐ上をゆっくり行ったり来たりして泳ぎ（何も積まれていなければ盤面のいちばん下）、3発当てるまで残ります。5秒ごとに、落ちているガラス片を2マス横へずらすのと、いちばん低い列におじゃまを1マス置く（残り1マスで消える列には置かない）のを交互に行います。</div></div>
       <h3 class="sec">弾の増え方と撃ち方</h3>
       <ul class="rules">
         <li id="howAmmo"></li>
@@ -593,13 +596,13 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
         <thead><tr><th></th><th>イージー</th><th>ノーマル</th><th>マスター</th></tr></thead>
         <tbody>
           <tr><th>落ちる速さ</th><td>とてもゆっくり</td><td>ゆっくり</td><td>速い（最初から）</td></tr>
-          <tr><th>速くなる上限</th><td>レベル10まで。点数では速くならない</td><td>上限なし</td><td>上限なし</td></tr>
+          <tr><th>速くなる上限</th><td>レベル10まで。点数では速くならない</td><td>60000点で少し遅くなり、そのあとはゆっくり速くなる</td><td>60000点で少し遅くなり、そのあとはゆっくり速くなる</td></tr>
           <tr><th>一気に落とす</th><td>なし</td><td>あり</td><td>あり</td></tr>
           <tr><th>すべりこみ</th><td>なし</td><td>なし</td><td>あり</td></tr>
           <tr><th>弾</th><td>最初8発・最大25発</td><td>最初8発・最大25発</td><td>最初5発・最大25発</td></tr>
           <tr><th>弾の増え方</th><td>ガラス片2個で1発・1列消すと3発</td><td>ガラス片2個で1発・1列消すと2発</td><td>ガラス片4個で1発・1列消すと3発</td></tr>
           <tr><th>クラゲの速さ</th><td>ふつう</td><td>少し速い</td><td>速い</td></tr>
-          <tr><th>2匹同時に出る</th><td>なし</td><td>ときどき</td><td>ときどき</td></tr>
+          <tr><th>2匹同時に出る</th><td>なし</td><td>まれに</td><td>まれに</td></tr>
         </tbody>
       </table></div>
       <h3 class="sec">イージー</h3>
@@ -612,16 +615,19 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <h3 class="sec">ノーマル</h3>
       <ul class="rules">
         <li>ゆっくり落ちて、一気に落とすも使えるモード。慣れてきた人向け。</li>
-        <li>緑のクラゲ・ミニ紫クラゲの決まりはイージーと同じです。</li>
+        <li>ミニ紫クラゲの決まりはイージーと同じです。緑のクラゲは8段目から出て、高く積むほど多くなります（8段目から半分、15段目からほとんどが緑）。</li>
         <li>弾は、ガラス片を2個置くごとに1発、1列消すごとに2発増えます。</li>
-        <li>クラゲは少し速く落ち、ときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
+        <li>クラゲは少し速く落ち、まれに2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
         <li>30000点を超えて深い海に入ると、ガラス片がマスターと同じ速さの式になります。</li>
+        <li>ブロックが8段目・15段目まで積み上がると、クラゲの出る間隔が長くなります（1.25倍・2倍）。60000点に届くと、ガラス片とクラゲの速さが1レベル前に戻り、そこから先は3レベル上がるごとに1レベル分だけ速くなります。</li>
+        <li>80000点を超えると「さらに深い海」。チョウチンアンコウとウツボが出てきます。</li>
       </ul>
       <h3 class="sec">マスター</h3>
       <ul class="rules">
         <li>最初から速く落ち、すべりこみも使えるいちばん難しいモード。</li>
         <li>弾は最初5発と少なめ。ガラス片を4個置くごとに1発、1列消すごとに3発増えます。</li>
-        <li>クラゲは速く落ち、ときどき2匹同時に出ます（「次のクラゲ」に2匹並びます）。</li>
+        <li>クラゲは速く落ち、まれに2匹同時に出ます（「次のクラゲ」に2匹並びます）。緑のクラゲは、高く積むほど多くなります。</li>
+        <li>8段目・15段目でクラゲの出る間隔が長くなること、60000点・80000点の決まりは、ノーマルと同じです。</li>
       </ul>
       <h3 class="sec">対戦（ソロ対戦・オンライン対戦）</h3>
       <ul class="rules">
@@ -739,14 +745,23 @@ let bx=bx0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 //   潮のクラゲが一気に来すぎる → tideN（同日 RlKu：3・5匹では決着がつかない → 前の 2・5・8匹に戻した）＝さざ波・大波・大しけで送る数、tideSlow＝送る間隔の倍率、sendHold＝送られてくるクラゲが待っている間はふつうのクラゲを出さない。2026-12-03 全モード1・3・5匹にしたので tideN は外した（TIDE_ATK の send で決まる）
 // soft＝緑のクラゲが奥3だけを壊す（2026-12-03 表面3はやめた）・ミニを倒すと弾がさらに1発・深い海でガラス片が少し速くなる（deepSlow倍）
 const MODES={easy:{name:'イージー',comboAtk1:true,lineAmmo:3,slow:2.2,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,lvCap:10,comboSec:8,noRush:true,gapFix:true,note:'いちばんやさしい・とてもゆっくり落ちる'},
-  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.2,ammo0:8,max:25,rainSlow:1.5,jspd:1.1,refund:true,double:.1,pieceAmmo:2,lineAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1,lvCap:20,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
-  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1.2,refund:true,double:.1,pieceAmmo:4,lineAmmo:3,hard:true,comboSec:8,slidein:true,fallCap:449,lvCap:20,note:'速く落ちる・すべりこみあり'}};
+  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.2,ammo0:8,max:25,rainSlow:1.5,jspd:1.1,refund:true,double:.03,pieceAmmo:2,lineAmmo:2,calm:true,greenBy:[0,.5,.9],hGap:[1.25,2],soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1,lvCap:20,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
+  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1.2,refund:true,double:.03,pieceAmmo:4,lineAmmo:3,calm:true,greenBy:[.3,.6,.9],hGap:[1.25,2],hard:true,comboSec:8,slidein:true,fallCap:449,lvCap:20,note:'速く落ちる・すべりこみあり'}};
 // fallCap＝ソロでの1マス落ちる間隔の上限（ミリ秒）。2026-12-04 RlKu「マスターは最初から速く」→ 0.45秒（Lv4・潮1段相当）から始まり、レベルや潮でそれより速くなったら今までどおり。点・レベルは変えない。対戦では使わない
 // 2026-12-04 RlKu：ノーマルは弾をガラス片2個で1発に加えて1列で2発（RlKu「元の増え方とプラスで」）・クラゲがときどき2匹（10%）。マスターは最大25発・ガラス片4個で1発（列の3発はそのまま）・クラゲの速さはふつう・2匹は25%→10%
 // 同日あと（RlKu「ノーマルとマスターの難易度が落ちている」）：ノーマルは落ちる速さ Lv1 1.60→1.20秒・クラゲの速さ1.1倍、マスターはクラゲの速さ1.2倍に戻す（2匹は10%のまま）
 // comboSec＝コンボのゲージの秒数（2026-12-02 RlKu）。列を消すとゲージが満タンになり、切れる前にまた列を消すとコンボがつながる。0なら前の決まり（列を消さずにガラス片を置くと切れる）
 // pieceAmmo＝ガラス片をこの数だけ置くごとに弾1発（そのモードでは、lineAmmo がなければ列を消しても弾は増えない）。0なら「1列消すごとに lineAmmo 発」だけ（今は使っているモードなし）
 // 2026-12-03 RlKu「イージーでも列を消したら弾が手に入ったほうがいい」：イージーは置いて増えるのに加え、1列消すごとに3発（lineAmmo:3）
+// 2026-12-10 RlKu「6万点を超えると一気に難しくなる」（ノーマル・マスター。ソロだけ。対戦では使わない）：
+//   calm＝CALM_AT 点に届いたら、ガラス片とクラゲの落ちる速さを1レベル前の速さに戻す（calmAt＝届いたときのレベル）。
+//   同日あと（RlKu「止める必要はなかった」）：止めずに、そこから先は CALM_STEP レベル上がるごとに1レベル分だけ速くする（クラゲも同じ）
+//   hGap＝積み上げが8段目・15段目（見える20行を下から7・7・6に分けた区画）に届いているとき、クラゲの出る間隔をこの倍率に
+//   greenBy＝区画ごとの緑の出る割合（下・真ん中・上）。高く積むほど緑（ブロックを壊す）が多くなる
+//   double（2匹同時）は 10%→3%
+const CALM_AT=60000,CALM_STEP=3;let calmAt=0;
+const effLv=()=>calmAt&&!VS?Math.max(1,calmAt-1+Math.floor((level-calmAt)/CALM_STEP)):level;
+const hBand=()=>{const h=stackH();return h>=15?2:h>=8?1:0};
 // 深い海：スコア DEEP_AT 点を超えると、背景が暗くなり、クラゲの出る間隔が DEEP_GAP 倍、横揺れ +DEEP_SWAY マス、紫の出る割合 DEEP_PURPLE。
 // 深い海でのガラス片の速さは、モードの deepSlow（ノーマルは1.2→1倍。2026-12-04 RlKu ノーマルを Lv1 1.60→1.20秒にしたので、深い海はマスターの式と同じに）
 const DEEP_AT=30000,DEEP_GAP=.8,DEEP_SWAY=.4,DEEP_PURPLE=1/5;let deep=false,placed=0;
@@ -788,10 +803,10 @@ function take(){while(queue.length<6){if(!bag.length)bag=newBag();queue.push(bag
 function make(t){const m=SH[t].map(r=>r.slice());return{t,m,r:0,x:Math.floor((COLS-m.length)/2),y:1}}
 function fits(m,x,y){for(let i=0;i<m.length;i++)for(let j=0;j<m.length;j++)if(m[i][j]){const gx=x+j,gy=y+i;if(gx<0||gx>=COLS||gy>=ROWS||(gy>=0&&grid[gy][gx]))return false}return true}
 function spawn(t){cur=make(t||take());dropAcc=0;lockT=0;lockMoves=0;if(!fits(cur.m,cur.x,cur.y))over();else{cur.y++;if(!fits(cur.m,cur.x,cur.y))cur.y--}}
-function reset1(){$('pmore').hidden=true;grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
+function reset1(){$('pmore').hidden=true;grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;calmAt=0;abyss=false;abyssT=0;darkK=0;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
 // テストモード：URLの最後に ?test（前の ?check でもよい）を付けて開いたときだけ。左上の「テスト」で条件を入れて、その状況を作る。ベストとランキングに記録しない
 const CHECK=/(^|[?&#])(check|test)/.test(location.search+location.hash);let testNoAuto=false;
-function speed(){const M=MODES[mode],lv=Math.min(level,M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow);const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
+function speed(){const M=MODES[mode],lv=Math.min(effLv(),M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow);const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
 // スコアが RUSH_AT の点数に届くたびに1段階（潮が速くなる）：クラゲの揺れる速さを RUSH_SWAY ずつ速く（0.05＝5%）。揺れ幅は変えない。30000点より先は点数で速くならない
 // 2026-12-04 RlKu「潮で速くなるのはガラス片ではなく、クラゲの動きだけに」→ 前のガラス片の落ちる間隔 0.95倍/段はやめた
 const RUSH_AT=[15000,30000],RUSH_MAX=RUSH_AT.length,RUSH_SWAY=.05;let rush=0;
@@ -1168,8 +1183,8 @@ const WARN_TIME=1.5;let warns=[];
 function spawnJ(kind,tough,x0){const A=Math.min(swayAmp(),4);if(x0===undefined)x0=.5+A+Math.random()*Math.max(0,9-2*A);
   if(kind==='purple'&&!(x0<0)){warns.push({x0,t:0});return}// 紫は注意マークのあとで出る
   if(x0<0)x0=-x0-1;
-  jellies.push({x0,ph2:Math.random()*6,p:0,x:5,y:-.6,ph:Math.random()*6,kind,hp:tough?2:1,max:tough?2:1,vy:(.35+Math.min(level,J_LV_MAX)*.06)*(kind==='green'?GREEN_SPEED:1)*MODES[mode].jspd,t:0,mv:0,v:0,mvT:0})}
-function spawnMini(col){jellies.push({x0:col+.5,x:5,y:-.5,p:0,ph:Math.random()*6,kind:'mini',hp:1,max:1,vy:(.35+Math.min(level,J_LV_MAX)*.06)*MODES[mode].jspd,t:0})}
+  jellies.push({x0,ph2:Math.random()*6,p:0,x:5,y:-.6,ph:Math.random()*6,kind,hp:tough?2:1,max:tough?2:1,vy:(.35+Math.min(effLv(),J_LV_MAX)*.06)*(kind==='green'?GREEN_SPEED:1)*MODES[mode].jspd,t:0,mv:0,v:0,mvT:0})}
+function spawnMini(col){jellies.push({x0:col+.5,x:5,y:-.5,p:0,ph:Math.random()*6,kind:'mini',hp:1,max:1,vy:(.35+Math.min(effLv(),J_LV_MAX)*.06)*MODES[mode].jspd,t:0})}
 function placeP(col){let r=0;while(r<ROWS&&!grid[r][col])r++;const y=r-1;if(y<0)return;
   if(cur&&cur.m.some((row,i)=>row.some((v,k)=>v&&cur.x+k===col&&cur.y+i===y)))return;// 落ちているガラス片と重なる所には作らない
   grid[y][col]='P';burst(col+.5,y-HID+.5,COL.P,6)}
@@ -1212,12 +1227,13 @@ function chip(cx,cy){shake=reduce?0:5;const cand=[];
 let nextJ=null;
 // 積み上げの高さ（いちばん上のブロックが床から何段目か）。緑が出てよいか（greenH のモードは、その段数に届いているときだけ）
 function stackH(){for(let y=HID;y<ROWS;y++)if(grid[y].some(Boolean))return ROWS-y;return 0}
+const gRate=()=>{const M=MODES[mode];return M.greenBy&&!VS?M.greenBy[hBand()]:M.greenRate??GREEN_RATE};
 const greenOK=()=>!MODES[mode].greenH||stackH()>=MODES[mode].greenH;
-function rollJ(){const purple=score>=PURPLE_FROM&&Math.random()<(deep?DEEP_PURPLE:PURPLE_RATE),kind=purple?'purple':Math.random()<(MODES[mode].greenRate??GREEN_RATE)&&greenOK()?'green':'pink';
+function rollJ(){const purple=score>=PURPLE_FROM&&Math.random()<(deep?DEEP_PURPLE:PURPLE_RATE),kind=purple?'purple':Math.random()<gRate()&&greenOK()?'green':'pink';
   // マスターの2匹同時も前もって決めて、ネクストに2匹見せる（2匹目はピンクか緑。紫にはしない）
-  const two=Math.random()<MODES[mode].double?(Math.random()<GREEN_RATE?'green':'pink'):null;
+  const two=Math.random()<MODES[mode].double?(Math.random()<(VS?GREEN_RATE:gRate())?'green':'pink'):null;
   return{kind,tough:false,two}}// 2回当てる固いピンクは、なくした（2026-11-28）
-const jGap=()=>Math.max(3500,9000-level*500)*(deep?DEEP_GAP:1)*(MODES[mode].gapMul||1)*(VS&&flood>0?TIDE_GAP:1);// gapMul はテストモードの調整用
+const jGap=()=>Math.max(3500,9000-level*500)*(deep?DEEP_GAP:1)*(MODES[mode].gapMul||1)*(VS&&flood>0?TIDE_GAP:1)*(!VS&&MODES[mode].hGap&&hBand()?MODES[mode].hGap[hBand()-1]:1);// gapMul はテストモードの調整用
 function updJ(dt){
   // sendHold のモード：相手から送られてくるクラゲがまだ待っている間は、ふつうのクラゲの時計を止める
   // （盤面に出たあとまで止めると、試験で10分の引き分けが半分を超えたため、送り終わったら時計を進める）
@@ -1276,9 +1292,87 @@ const TARGETS={
   school:{name:'魚の群れ',w:1.5,move:'swim',spd:2,lv:.1,r:.23,hit:.45,tide:.5,ammo:0,group:4,cpu:1,col:'#9fdcff',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#9fdcff','#5aa8d8'),
     note:'小さな魚が4匹並んで泳ぎます。1匹ごとに潮が半分たまり、続けて当てると連続ボーナスが伸びます。'},
   bubble:{name:'泡',w:2,move:'rise',spd:1.3,lv:.05,r:.34,hit:.55,tide:0,ammo:2,cpu:1,col:'#d8fbff',draw:(c,X,Y,r,o)=>drawBubble(c,X,Y,r,o.t),
-    note:'下から浮かんできます。割ると弾が2発増えます（潮はたまりません）。'}};
+    note:'下から浮かんできます。割ると弾が2発増えます（潮はたまりません）。'},
+  // さらに深い海（ABYSS_AT 点から、ノーマル・マスターのソロ）だけに出る敵（2026-12-10 RlKu）。abyss＝ふつうの的の抽選には入らない
+  angler:{name:'チョウチンアンコウ',w:0,abyss:true,move:'swim',spd:.8,lv:0,r:.42,hit:.65,tide:0,ammo:0,cpu:0,col:'#ffe27a',draw:(c,X,Y,r,o)=>drawAngler(c,X,Y,r,o.dir,o.t),
+    note:'さらに深い海で、ゆっくり横切ります。いる間は盤面の上のほうが暗くなり、見えにくくなります（提灯のまわりだけ明るい）。当てると明るさが戻ります。'},
+  utsubo:{name:'ウツボ',w:0,abyss:true,move:'moray',spd:0,lv:0,r:.6,hit:.95,len:3,hp:3,tide:0,ammo:0,cpu:0,col:'#b9a25a',draw:(c,X,Y,r,o)=>drawMoray(c,X,Y,r,o),
+    note:'さらに深い海で、積み上げのすぐ上をゆっくり行ったり来たりして泳ぎ、3発当てるまで残ります。5秒ごとに、落ちているガラス片を2マス横へずらすのと、いちばん低い列におじゃまを1マス置くのを交互に行います。'}};
+// 的に当たったか。len のある的（ウツボ）は、体に沿った横の線（長さ len マス）から、太さの半分＋揺れ＋余裕 0.2マス以内なら当たり
+function tgtAt(f,x,y){const T=TARGETS[f.kind];if(!T.len)return Math.hypot(f.x-x,f.y-y)<T.hit;
+  const dx=Math.max(0,Math.abs(x-f.x)-T.len/2);return Math.hypot(dx,y-f.y)<.35+.3+.2}
+// ----- さらに深い海（2026-12-10 RlKu「深まることで潮が穏やかになる代わり、クラゲや妨害魚を追加して差別化」）-----
+// ABYSS_AT 点から。ABYSS_GAP 秒（最小〜最大）ごとに、アンコウかウツボのどちらかが出る（同じ種類は1匹まで）。
+// アンコウ：いる間、盤面の上 DARK_H の範囲が暗くなる（暗さ DARK_A、提灯のまわり DARK_R マスは明るい）。
+// ウツボ（同日あと RlKu「生えてきて帰るだけ」→ 作り直し。さらにあと「地面から生えるのではなく回遊魚に。ブロックの上も泳げる、ゆっくり」「ずらすは2列ほど」）：
+//   盤面の端から泳いで入り、毎秒 MORAY_SPD マスで、端で折り返して行ったり来たりする（ブロックの上も通る）。倒すまで残る。
+//   MORAY_EVERY 秒ごとに、「ずらす」（落ちているガラス片を、どこにあっても MORAY_SHOVE マス横へ。入らなければ1マス）と「おじゃま1マス」（いちばん低い列の表面に 'U'。
+//   残り1マスで消える列には置かない。'U' はふつうのブロックと同じく、消すと点になる）を交互に行う。
+// MORAY_ABOVE＝積み上げの表面から体のまん中までの高さ（マス）。ウツボは TARGETS の hp 発で倒せる（同日あと RlKu「3発打ったら消える」）
+const ABYSS_AT=80000,ABYSS_GAP=[10,16],DARK_H=.6,DARK_A=.72,DARK_R=1.9,MORAY_EVERY=5,MORAY_SPD=.6,MORAY_SHOVE=2,MORAY_ABOVE=.6,MORAY_GAP=[45,60];let abyss=false,abyssT=0,morayT=0,darkK=0;
+// アンコウは ABYSS_GAP 秒ごと（いないとき）。ウツボは別の時計で、いない間だけ進み MORAY_GAP 秒ごと（同日あと RlKu「そんなに高くなくていい」→ 45〜60秒。深い海に入って最初の1匹も同じだけ待つ）
+const morayGap=()=>(MORAY_GAP[0]+Math.random()*(MORAY_GAP[1]-MORAY_GAP[0]))*1000;COL.U='#6b7550';
+function colTop(x){for(let y=HID;y<ROWS;y++)if(grid[y][x])return y;return ROWS}
+function spawnAbyss(kind){if(kind==='utsubo'){const dir=Math.random()<.5?1:-1,V=ROWS-HID;
+    fishes.push({kind,t:0,dir,x:dir>0?-1.2:COLS+1.2,y0:3+Math.random()*(V-6),y:0,ph:Math.random()*6,act:MORAY_EVERY,next:'shove'});return true}
+  spawnTgt(kind);return true}
+// ずらす：落ちているガラス片を1マス横へ（入るほう。両方入るならランダム）
+function morayShove(f){if(!cur||clearing)return;const ds=[-1,1].filter(d=>fits(cur.m,cur.x+d,cur.y));if(!ds.length)return;
+  const d=ds[Math.random()*ds.length|0];let k=1;while(k<MORAY_SHOVE&&fits(cur.m,cur.x+d*(k+1),cur.y))k++;cur.x+=d*k;cur.rot=false;f.bite=.5;
+  let cy=0,n=0;cur.m.forEach((rw,i)=>rw.forEach(v=>{if(v){cy+=cur.y+i;n++}}));fx.push({k:'m',x:cur.x+1.5,y:cy/n-HID-.8,t:0,life:.9,txt:'ウツボがずらした！'})}
+// おじゃま1マス：いちばん低い列の表面に置く。残り1マスで消える列・ウツボの顔のマス・落ちているガラス片と重なるマスには置かない
+function morayBlock(f){const busy=(x,y)=>cur&&cur.m.some((rw,i)=>rw.some((v,j)=>v&&cur.x+j===x&&cur.y+i===y));let best=[],by=-1;
+  for(let x=0;x<COLS;x++){const y=colTop(x)-1;if(y<HID||busy(x,y)||(clearing&&clearing.rows.includes(y)))continue;
+    if(grid[y].filter(Boolean).length>=COLS-1)continue;
+    if(y>by){by=y;best=[x]}else if(y===by)best.push(x)}
+  if(!best.length)return;const x=best[Math.random()*best.length|0];grid[by][x]='U';f.bite=.5;burst(x+.5,by-HID+.5,COL.U,8);
+  fx.push({k:'m',x:x+.5,y:by-HID-.6,t:0,life:.9,txt:'ウツボのおじゃま'})}
+function updAbyss(dt){
+  if(abyss&&!VS&&!testNoAuto&&state==='play'){abyssT-=dt;if(abyssT<=0){abyssT=(ABYSS_GAP[0]+Math.random()*(ABYSS_GAP[1]-ABYSS_GAP[0]))*1000;
+    if(!fishes.some(f=>f.kind==='angler'))spawnAbyss('angler')}
+    if(!fishes.some(f=>f.kind==='utsubo')){morayT-=dt;if(morayT<=0){morayT=morayGap();spawnAbyss('utsubo')}}}
+  for(const f of fishes){if(f.kind!=='utsubo')continue;const V=ROWS-HID;
+    f.x+=f.dir*MORAY_SPD*dt/1000;if(f.dir>0&&f.x>COLS-1)f.dir=-1;else if(f.dir<0&&f.x<1)f.dir=1;// 端で折り返す（入ってくるときは折り返さない向き）
+    // 高さ（同日あと RlKu「ブロックの上を泳ぐ。全消しや1・2列しかないときは、できるだけ下を」）：体の下にある列のうち、いちばん高いブロックのすぐ上を泳ぐ。
+    //   何も積まれていなければ盤面のいちばん下。高さが変わるときは、なめらかに上り下りする
+    let top=ROWS;for(let x=Math.max(0,Math.floor(f.x-TARGETS.utsubo.len/2-.2));x<=Math.min(COLS-1,Math.floor(f.x+TARGETS.utsubo.len/2+.2));x++)top=Math.min(top,colTop(x));
+    const ty=Math.max(1.2,top-HID-MORAY_ABOVE+.12*Math.sin(f.t*1.3+f.ph));if(!f.init){f.y=ty;f.init=true}else f.y+=(ty-f.y)*Math.min(1,dt/1000*4);
+    if(f.hurt)f.hurt=Math.max(0,f.hurt-dt/1000);if(state!=='play')continue;
+    f.act-=dt/1000;if(f.act<=0&&f.x>0&&f.x<COLS){f.act=MORAY_EVERY;if(f.next==='shove'){morayShove(f);f.next='block'}else{morayBlock(f);f.next='shove'}}
+    if(f.bite)f.bite=Math.max(0,f.bite-dt/1000)}}
+// アンコウがいる間の暗さ（なめらかに暗く・明るくなる）
+function drawDark(c,dt){const on=fishes.some(f=>f.kind==='angler');darkK=Math.max(0,Math.min(1,darkK+(on?1:-1)*dt/600));if(darkK<=0)return;
+  const W=COLS*cell,H=(ROWS-HID)*cell*DARK_H,a=fishes.find(f=>f.kind==='angler');c.save();
+  const g=c.createLinearGradient(0,0,0,H*1.25);g.addColorStop(0,`rgba(0,4,10,${DARK_A*darkK})`);g.addColorStop(.8,`rgba(0,4,10,${DARK_A*darkK})`);g.addColorStop(1,'rgba(0,4,10,0)');
+  c.fillStyle=g;c.beginPath();c.rect(0,0,W,H*1.25);
+  if(a){const lx=(a.x+a.dir*.75)*cell,ly=(a.y-.55)*cell;c.moveTo(lx+DARK_R*cell,ly);c.arc(lx,ly,DARK_R*cell,0,Math.PI*2,true)}
+  c.fill('evenodd');
+  if(a){const lx=(a.x+a.dir*.75)*cell,ly=(a.y-.55)*cell,rg=c.createRadialGradient(lx,ly,0,lx,ly,DARK_R*cell);rg.addColorStop(0,'rgba(255,240,170,.18)');rg.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=rg;c.beginPath();c.arc(lx,ly,DARK_R*cell,0,7);c.fill();
+    TARGETS.angler.draw(c,a.x*cell,a.y*cell,cell*TARGETS.angler.r,a)}// 暗がりの中でも本体は見える
+  c.restore()}
+// チョウチンアンコウの絵：こげ茶の丸い体、大きな口、頭から伸びる提灯
+function drawAngler(c,X,Y,r,dir,t){c.save();c.translate(X,Y);c.scale(dir,1);
+  c.fillStyle='#4a3a3a';c.beginPath();c.moveTo(-r*.9,0);c.lineTo(-r*1.6,-r*.55+Math.sin(t*8)*r*.15);c.lineTo(-r*1.6,r*.55+Math.sin(t*8)*r*.15);c.closePath();c.fill();
+  const g=c.createRadialGradient(r*.1,-r*.3,r*.1,0,0,r*1.2);g.addColorStop(0,'#8a6f66');g.addColorStop(1,'#3f302e');c.fillStyle=g;c.beginPath();c.ellipse(0,0,r*1.05,r*.85,0,0,7);c.fill();
+  c.fillStyle='#1a0f10';c.beginPath();c.moveTo(r*1.02,-r*.05);c.lineTo(r*.35,r*.28);c.lineTo(r*.95,r*.5);c.closePath();c.fill();
+  c.fillStyle='#fff';for(let i=0;i<3;i++){c.beginPath();c.moveTo(r*(.5+i*.17),r*.24+i*r*.06);c.lineTo(r*(.56+i*.17),r*.12+i*r*.06);c.lineTo(r*(.62+i*.17),r*.27+i*r*.06);c.fill()}
+  c.fillStyle='#ffe9a8';c.beginPath();c.arc(r*.42,-r*.35,r*.15,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(r*.45,-r*.35,r*.08,0,7);c.fill();
+  c.strokeStyle='#6b5550';c.lineWidth=Math.max(1,r*.09);c.beginPath();c.moveTo(r*.2,-r*.8);c.quadraticCurveTo(r*.6,-r*1.6,r*1.1,-r*1.25);c.stroke();
+  const pl=.75+.25*Math.sin(t*5);c.fillStyle=`rgba(255,236,140,${pl})`;c.shadowColor='#ffe27a';c.shadowBlur=r*1.2;c.beginPath();c.arc(r*1.1,-r*1.2,r*.22,0,7);c.fill();c.restore()}
+// ウツボの絵：細長くくねる体（横向き）。f.x,f.y が体のまん中。bite＝何かした直後に口を大きく開く
+function drawMoray(c,X,Y,r,o){if(!o.kind)r*=.62;// 遊び方の小さな絵では縮める
+  if(o.hurt&&Math.floor(o.hurt*20)%2)return;// 当たった直後は点滅
+  const dir=o.dir||1,t=o.t||0,L=r*5,N=14;c.save();c.translate(X,Y);c.scale(dir,1);
+  const pt=i=>{const u=i/N;return[L/2-u*L,Math.sin(t*3.2-u*5)*r*.45*(.25+u)]};
+  for(let i=N;i>=1;i--){const[x,y]=pt(i),w=r*(.58-.3*i/N);c.fillStyle=i%2?'#6f7a3a':'#78843f';c.beginPath();c.arc(x,y,w,0,7);c.fill()}
+  c.fillStyle='#3d4420';for(let i=3;i<N;i+=2){const[x,y]=pt(i);c.beginPath();c.arc(x,y-r*.12,r*.07,0,7);c.fill()}
+  const[hx,hy]=pt(0),g=c.createRadialGradient(hx-r*.1,hy-r*.2,r*.05,hx,hy,r*.6);g.addColorStop(0,'#c9c27a');g.addColorStop(1,'#6f7a3a');
+  c.fillStyle=g;c.beginPath();c.ellipse(hx,hy,r*.72,r*.58,0,0,7);c.fill();
+  const op=o.bite?r*.3:r*.08;c.fillStyle='#2a1212';c.beginPath();c.moveTo(hx+r*.6,hy+r*.05);c.lineTo(hx+r*.05,hy+r*.12-op);c.lineTo(hx+r*.05,hy+r*.12+op);c.closePath();c.fill();
+  c.fillStyle='#fff6c8';c.beginPath();c.arc(hx+r*.18,hy-r*.18,r*.12,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(hx+r*.21,hy-r*.18,r*.06,0,7);c.fill();
+  c.restore()}
 const tgtGap=()=>(TGT_GAP[0]+Math.random()*(TGT_GAP[1]-TGT_GAP[0]))*1000*(MODES[mode].fishMul||1);// fishMul はテストモードの調整用
-function pickTgt(){const ks=Object.keys(TARGETS);let r=Math.random()*ks.reduce((t,k)=>t+TARGETS[k].w,0);for(const k of ks)if((r-=TARGETS[k].w)<=0)return k;return ks[0]}
+function pickTgt(){const ks=Object.keys(TARGETS).filter(k=>!TARGETS[k].abyss);let r=Math.random()*ks.reduce((t,k)=>t+TARGETS[k].w,0);for(const k of ks)if((r-=TARGETS[k].w)<=0)return k;return ks[0]}
 function spawnTgt(kind){kind=kind||pickTgt();const T=TARGETS[kind],spd=T.spd+level*T.lv,n=T.group||1;
   if(T.move==='rise'){const x0=.8+Math.random()*(COLS-1.6);fishes.push({kind,x:x0,x0,y:ROWS-HID+.6,spd,t:0,ph:Math.random()*6,dir:1});return}
   let top=ROWS;for(let y=HID;y<ROWS&&top===ROWS;y++)if(grid[y].some(Boolean))top=y;
@@ -1286,11 +1380,14 @@ function spawnTgt(kind){kind=kind||pickTgt();const T=TARGETS[kind],spd=T.spd+lev
   for(let i=0;i<n;i++)fishes.push({kind,x:(dir>0?-.6:COLS+.6)-dir*i*.85,y0:y0+(i%2?.35:0),y:0,dir,spd,t:0,ph:ph+i*.5})}
 function updTgt(dt){if(testNoAuto&&!fishes.length)return;
   if(!testNoAuto){if(!fishT)fishT=tgtGap();fishT-=dt;if(fishT<=0){fishT=tgtGap();spawnTgt()}}
-  for(const f of fishes){f.t+=dt/1000;
+  for(const f of fishes){f.t+=dt/1000;if(TARGETS[f.kind].move==='moray')continue;
     if(TARGETS[f.kind].move==='rise'){f.y-=f.spd*dt/1000;f.x=Math.min(COLS-.4,Math.max(.4,f.x0+.35*Math.sin(f.t*2+f.ph)));if(f.y<-1)f.gone=true}
     else{const H=TARGETS[f.kind].hop;f.x+=f.dir*f.spd*dt/1000;f.y=H?f.y0-H*Math.abs(Math.sin(f.t*3.2+f.ph)):f.y0+.3*Math.sin(f.t*2.6+f.ph);if(f.dir>0?f.x>COLS+1:f.x<-1)f.gone=true}}
-  fishes=fishes.filter(f=>!f.gone)}
-function hitTgt(f,x,y){const T=TARGETS[f.kind];f.gone=true;fishes=fishes.filter(g=>!g.gone);streak++;const p=SHOT_PTS*streak;score+=p;
+  updAbyss(dt);fishes=fishes.filter(f=>!f.gone)}
+function hitTgt(f,x,y){const T=TARGETS[f.kind];
+  // hp のある的（ウツボ）は、hp 発当てるまで残る。途中の当たりでは点も連続ボーナスも動かない
+  if(T.hp){f.hp=(f.hp??T.hp)-1;if(f.hp>0){f.hurt=.3;fx.push({k:'h',x,y,t:0,life:.3});burst(x,y,T.col,6);fx.push({k:'m',x:f.x,y:f.y-.9,t:0,life:.7,txt:`あと${f.hp}発`});miniSnd(1);return}}
+  f.gone=true;fishes=fishes.filter(g=>!g.gone);streak++;const p=SHOT_PTS*streak;score+=p;
   if(T.ammo&&ammo<MAXA){ammo=Math.min(MAXA,ammo+T.ammo);fx.push({k:'m',x:f.x,y:f.y+.6,t:0,life:.8,txt:`+${T.ammo}発`})}
   fx.push({k:'h',x,y,t:0,life:.3});burst(f.x,f.y,T.col,12);fx.push({k:'s',x:f.x,y:f.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p});miniSnd(streak);
   if(VS&&T.tide)addTide(T.tide*tideMul());
@@ -1338,7 +1435,7 @@ function shoot(px,py){
   if(ammo<=0){fx.push({k:'m',x,y,t:0,life:.6,txt:'弾切れ'});return}
   // 弾の使い方（2026-12-02 RlKu）：クラゲは1発（倒せば戻る）、的は減らない、ブロックは BLOCK_COST 発、外すと1発
   const hit=jellies.find(j=>Math.hypot(j.x-x,j.y-y)<(j.kind==='mini'?.5:.7));
-  const fh=hit?null:fishes.find(f=>Math.hypot(f.x-x,f.y-y)<TARGETS[f.kind].hit);
+  const fh=hit?null:fishes.find(f=>tgtAt(f,x,y));
   const gx=Math.floor(x),gy=Math.floor(y)+HID,onB=!hit&&!fh&&gx>=0&&gx<COLS&&gy>=HID&&gy<ROWS&&grid[gy][gx]&&!(clearing&&clearing.rows.includes(gy));
   if(onB&&ammo<BLOCK_COST){fx.push({k:'m',x,y,t:0,life:.8,txt:`ブロックは${BLOCK_COST}発で壊せる`});return}
   fx.push({k:'r',x,y,t:0,life:.25});
@@ -1402,6 +1499,8 @@ function drawFx(c,dt){
   fx=fx.filter(f=>f.t<f.life);
 }
 function hud(){comboHud();const st=RUSH_AT.filter(v=>score>=v).length;if(state==='play'&&st>rush){rush=st;if(!MODES[mode].noRush)fx.push({k:'m',x:COLS/2,y:(ROWS-HID)/2,t:0,life:1.6,txt:rush>=RUSH_MAX?'潮の流れ 最大！':`潮が速くなった！ ${rush}/${RUSH_MAX}`})}
+  if(state==='play'&&!VS&&!calmAt&&MODES[mode].calm&&score>=CALM_AT){calmAt=level;say('潮が穏やかになった','速くなり方がゆっくりに')}
+  if(state==='play'&&!VS&&!abyss&&MODES[mode].calm&&score>=ABYSS_AT){abyss=true;abyssT=4000;morayT=morayGap();say('さらに深い海に入った！','アンコウとウツボに気をつけて')}
   if(state==='play'&&!deep&&score>=DEEP_AT){deep=true;say('深い海に入った！','クラゲが増えてきた')}
   if(quiet()){$('rvScore').textContent=$('rvScore2').textContent=score.toLocaleString();return}
   const PA=MODES[mode].pieceAmmo;$('ammoN').textContent=!PA?`列を消すと＋${MODES[mode].lineAmmo||1}`:ammo>=MAXA?'満タン':`あと${PA-placed}個で＋1`;
@@ -1425,7 +1524,7 @@ function comboFrame(){const sec=MODES[mode].comboSec,k=combo>=0&&sec&&(state==='
   if(Math.abs(k-cfK)>.002){cfK=k;w.style.setProperty('--k',k.toFixed(3))}const low=k>0&&k<.3;if(low!==cfLow){cfLow=low;w.classList.toggle('low',low)}}
 function draw(dt){
   const W=COLS*cell,H=(ROWS-HID)*cell,c=bx;
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,deep?'#0a3d52':'#0e5f68');g.addColorStop(1,deep?'#010f18':'#04262e');c.fillStyle=g;c.fillRect(0,0,W,H);// 深い海では背景を暗く
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,abyss&&!VS?'#06243a':deep?'#0a3d52':'#0e5f68');g.addColorStop(1,abyss&&!VS?'#00050b':deep?'#010f18':'#04262e');c.fillStyle=g;c.fillRect(0,0,W,H);// 深い海では背景を暗く
   c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=1;c.beginPath();
   for(let i=1;i<COLS;i++){c.moveTo(i*cell+.5,0);c.lineTo(i*cell+.5,H)}for(let i=1;i<ROWS-HID;i++){c.moveTo(0,i*cell+.5);c.lineTo(W,i*cell+.5)}c.stroke();
   c.fillStyle='rgba(200,240,235,.18)';
@@ -1440,11 +1539,11 @@ function draw(dt){
         if(MODES[mode].hard){block(c,px,gyy,cell,COL[cur.t],.3);c.strokeStyle=COL[cur.t];c.globalAlpha=.9;c.lineWidth=2;rr(c,px+2,gyy+2,cell-4,cell-4,cell*.2);c.stroke()}
         else{c.strokeStyle=COL[cur.t];c.globalAlpha=.5;c.lineWidth=2;c.setLineDash([4,3]);rr(c,px+3,gyy+3,cell-6,cell-6,cell*.2);c.stroke()}c.restore()}
       if(cur.y+i>=HID)block(c,px,(cur.y+i-HID)*cell,cell,COL[cur.t])}))}
-  drawJ(c);drawFx(c,dt);c.restore();
+  drawJ(c);drawDark(c,dt);drawFx(c,dt);c.restore();
   if(VS&&garb){const h=Math.min(ROWS-HID,garb)*cell;c.save();c.fillStyle='#ff5a4a';c.globalAlpha=.9;c.fillRect(0,H-h,Math.max(3,cell*.16),h);c.restore()}
   if(VS&&flood>0){const h=H*Math.min(1,flood/TIDE_TIME),w=Math.max(3,cell*.16);c.save();c.fillStyle='#6fd0ff';c.globalAlpha=.9;c.fillRect(COLS*cell-w,H-h,w,h);c.restore()}
   if(aim.on&&state==='play'&&ammo>0&&!quiet()){const tx=Math.floor(aim.x/cell),ty=Math.floor(aim.y/cell),gy=ty+HID;
-    const onJ=jellies.some(j=>Math.hypot(j.x-aim.x/cell,j.y-aim.y/cell)<.7)||fishes.some(f=>Math.hypot(f.x-aim.x/cell,f.y-aim.y/cell)<TARGETS[f.kind].hit);
+    const onJ=jellies.some(j=>Math.hypot(j.x-aim.x/cell,j.y-aim.y/cell)<.7)||fishes.some(f=>tgtAt(f,aim.x/cell,aim.y/cell));
     const onB=tx>=0&&tx<COLS&&gy>=HID&&gy<ROWS&&grid[gy][tx]&&!(clearing&&clearing.rows.includes(gy));
     // 壊せる（BLOCK_COST 発ある）ときはオレンジに光る。足りないときは灰色の点線
     if(onB&&!onJ&&ammo>=BLOCK_COST){const pulse=reduce?1:.65+.35*Math.sin(performance.now()/120);c.save();c.globalAlpha=pulse;c.strokeStyle='#ff8a73';c.lineWidth=3;rr(c,tx*cell+1.5,ty*cell+1.5,cell-3,cell-3,cell*.22);c.stroke();
@@ -1722,6 +1821,16 @@ for(const b of $('histModes').querySelectorAll('button'))b.addEventListener('cli
 for(const b of document.querySelectorAll('.rkSw button'))b.addEventListener('click',()=>{if(rkSrc!==b.dataset.s)selSnd('mv');rkSrc=b.dataset.s;try{localStorage.setItem('seaglass-rksrc',rkSrc)}catch(e){}renderRank(-1);if(optOpen)renderHist()});
 /* 変更内容（パッチノート）：新しい更新を上に足す。id は足すたびに新しいものにする（NEW の印はこれで決まる） */
 const NOTES=[
+  {id:'2026-12-10-abyss',date:'2026年12月10日',title:'ノーマル・マスター：80000点から「さらに深い海」',items:[
+    '80000点を超えると「さらに深い海」に入り、背景がもっと暗くなります。',
+    'チョウチンアンコウ：ゆっくり横切ります。いる間は盤面の上のほうが暗くなり、提灯のまわりだけ明るく見えます。当てると明るさが戻ります。',
+    'ウツボ：積み上げのすぐ上をゆっくり泳ぎ、3発当てるまで残ります。5秒ごとに、落ちているガラス片を2マス横へずらすのと、いちばん低い列におじゃまを1マス置くのを交互に行います（残り1マスで消える列には置きません）。',
+    'どちらも、当てても弾は減りません。くわしくはオプションの「遊び方」に載せました。']},
+  {id:'2026-12-10-calm',date:'2026年12月10日',title:'ノーマル・マスター：60000点からの難しさを調整',items:[
+    '60000点に届くと「潮が穏やかになった」。ガラス片とクラゲの速さが少し遅くなり、そこから先は速くなり方がゆっくりになります（3レベルで1レベル分）。',
+    'ブロックが8段目・15段目まで積み上がると、クラゲの出る間隔が長くなります（1.25倍・2倍）。',
+    '高く積むほど、緑のクラゲ（ブロックを壊して低くしてくれる）が多く出ます。',
+    'クラゲが2匹同時に出る確率を、10%から3%に下げました。']},
   {id:'2026-12-10-pad',date:'2026年12月10日',title:'スマホ版：操作ボタンの位置を変えられるように',items:[
     'オプションの「ボタン配置」で、画面の下の操作ボタンを指でずらして、好きな場所に置けるようになりました。',
     '「決定」でこの端末に保存されます。「初期の配置に戻す」で元の位置に戻せます。',
@@ -1761,13 +1870,13 @@ function openTest(){if(optOpen)closeOpt();if(state==='play')pause();testOpen=tru
 function closeTest(){testOpen=false;$('test').hidden=true;$('testB').blur()}
 // 条件を今のゲームに入れる
 function applyTest(c){score=c.score;lines=c.lines;level=Math.floor(lines/10)+1;ammo=Math.min(MAXA,c.ammo);
-  rush=RUSH_AT.filter(v=>score>=v).length;deep=score>=DEEP_AT;giftI=PURPLE_GIFT.filter(v=>score>=v).length;combo=-1;comboT=0;b2b=false;streak=0;placed=0;
+  rush=RUSH_AT.filter(v=>score>=v).length;deep=score>=DEEP_AT;calmAt=MODES[mode].calm&&score>=CALM_AT?level:0;abyss=!!MODES[mode].calm&&score>=ABYSS_AT;abyssT=abyss?1500:0;morayT=morayGap();giftI=PURPLE_GIFT.filter(v=>score>=v).length;combo=-1;comboT=0;b2b=false;streak=0;placed=0;
   grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));clearing=null;const T=Object.keys(SH),hole0=Math.random()*COLS|0;
   for(let k=0;k<c.rows;k++){const y=ROWS-1-k,h=c.align?hole0:Math.random()*COLS|0;for(let x=0;x<COLS;x++)if(x!==h)grid[y][x]=T[Math.random()*T.length|0]}
   jellies=[];fishes=[];fishT=0;warns=[];rain=null;fx=[];jellyT=0;testNoAuto=!!c.noAuto;
   if(c.piece)spawn(c.piece);else if(!cur)spawn();else{while(!fits(cur.m,cur.x,cur.y)&&cur.y>0)cur.y--}
   nextJ=c.nextJ?{kind:c.nextJ,tough:false,force:true}:rollJ();
-  if(c.now==='mini')startRain();else if(c.now)spawnJ(c.now,false);
+  if(c.now==='mini')startRain();else if(TARGETS[c.now])spawnAbyss(c.now);else if(c.now)spawnJ(c.now,false);
   hud();drawSide();say('テストの条件を入れました')}
 function testGo(){readTest();closeTest();if(ONLINE)setPlay('endless');if(titleOn)hideTitle();if(selOn)hidePlaySel();hidePrep();if(pending){pending=null;$('entry').hidden=true}setMode(testC.mode);reset();applyTest(testC)}
 function testApply(){readTest();if(state!=='play'&&state!=='pause'){testGo();return}closeTest();if(testC.mode!==mode){setMode(testC.mode);reset()}applyTest(testC);if(state==='pause')pause()}
