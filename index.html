@@ -179,6 +179,7 @@ body:has(.title:not([hidden])) .gear{background:rgba(4,52,62,.4);border-color:rg
 .rank .none{color:var(--mute)}
 .rank li.none{display:block;text-align:center}
 /* アカウント（2026-12-04 RlKu）：みんなのランキングと この端末のランキングの切り替え・アカウント名のうすい字 */
+.rank li .old{font-style:normal;font-size:.75em;font-weight:700;color:var(--mute);border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-right:.35em;vertical-align:1px}
 .rank li .ac{color:var(--mute);font-weight:400;font-size:.85em;margin-left:.4em}
 .rkSw{display:flex;gap:4px;justify-content:center;margin:0 0 6px}.rkSw[hidden]{display:none}
 .rkSw button{min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700;color:var(--mute)}
@@ -269,10 +270,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .tide{display:flex;flex-direction:column;gap:4px}.tide span{font-size:13px;color:var(--mute)}.tide small{font-size:11px;color:var(--mute);line-height:1.4}
 /* 潮のゲージ（2026-12-02 RlKu）：自分のは盤面の下に1行、相手のは相手の盤面の下に細く */
 .mid{display:flex;flex-direction:column;gap:8px}
+/* 潮を落ち着かせるゲージ（エンドレス、2026-12-11 RlKu）：左の欄と盤面の間のすき間に縦に。上はホールドの欄の下（top は calmPos で合わせる）、下は左の欄のいちばん下まで。下からたまる */
+.sideL{position:relative}
+.calmBar{position:absolute;bottom:0;width:8px;right:calc(clamp(8px,2vw,20px) / -2 - 4px);border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;display:flex;align-items:flex-end}.calmBar[hidden]{display:none}
+.calmBar i{display:block;width:100%;height:0;border-radius:999px;background:linear-gradient(0deg,#3fa9d8,#6fd0ff)}
+.calmBar.full i{background:linear-gradient(0deg,#6fd0ff,#d9f6ff);box-shadow:0 0 8px #6fd0ff}.calmBar.on{box-shadow:0 0 0 2px rgba(111,208,255,.6)}
 .tideRow{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px}.tideRow[hidden]{display:none}
+.tideRow.calm .tl,.tideRow.calm .tbar{display:none}.tideRow.calm{justify-content:flex-end}
 .tideRow .tl{font-size:13px;color:#6fd0ff;font-weight:700}.tideRow .tbar{flex:1}
 .stk{color:#6fd0ff;letter-spacing:1px;font-size:13px;white-space:nowrap}
-.fire{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;background:#6fd0ff;color:#03222a;white-space:nowrap}.fire:disabled{background:rgba(255,255,255,.1);color:var(--mute)}
+.fire{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;background:#6fd0ff;color:#03222a;white-space:nowrap}.fire:disabled{background:rgba(255,255,255,.1);color:var(--mute)}.fire.on{background:#bff0ff;box-shadow:0 0 0 2px #6fd0ff}.fire{touch-action:none;user-select:none;-webkit-user-select:none}
 .rtide{display:flex;align-items:center;gap:6px}.rtide .tbar{flex:1;height:6px}.rtide .stk{font-size:11px}
 .pInfo{margin:-4px 0 0;font-size:15px;color:var(--mute);white-space:nowrap;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.08)}.pInfo .sep{margin:0 .5em}
 /* 一時停止中は、モードと勝ちの行があるので、重なる説明を省いて短くする（盤面に収まるように） */
@@ -366,7 +373,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
 .padTools button{min-height:44px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-weight:700}.padTools .go{background:var(--coral);border:0}
 .padMsg{min-height:1.4em;margin:0;color:var(--coral);font-size:14px}
 @media (pointer:coarse),(max-width:700px){.pad{display:grid}.hidek{display:none}.tabs [data-t=pad]{display:inline-block}.tabs [data-t=keys]{display:none}}
-@media (max-width:520px){.housing{grid-template-columns:minmax(0,72px) auto minmax(0,72px);gap:6px}.panel{padding:6px;border-radius:10px}.stat b{font-size:16px}.well{padding:6px;--fp:6px}.cf{width:3px}.cf.l{left:1.5px}.cf.r{right:1.5px}.overlay{inset:6px}.tools{flex-direction:column}}
+@media (max-width:520px){.calmBar{width:4px;right:-5px}.housing{grid-template-columns:minmax(0,72px) auto minmax(0,72px);gap:6px}.panel{padding:6px;border-radius:10px}.stat b{font-size:16px}.well{padding:6px;--fp:6px}.cf{width:3px}.cf.l{left:1.5px}.cf.r{right:1.5px}.overlay{inset:6px}.tools{flex-direction:column}}
 /* スマホ幅の対戦（ソロ対戦・オンライン対戦で同じ。2026-12-10 RlKu）：エンドレスと同じ3列にして、相手の盤面は右の欄の下に小さく。
    相手の欄はスクリプト（size）が右の欄の中へ移す。.cmp はそのときに付く */
 .housing.vs.cmp{grid-template-columns:minmax(0,72px) auto minmax(0,72px)}
@@ -469,8 +476,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
   <button class="go" id="prGo" type="button">はじめる</button>
   <button class="sub" id="prBack" type="button">もどる</button><small id="prKeys">← → でモード、Enter ではじめる。Esc でもどる</small></section>
 <main class="housing">
-  <div class="side">
+  <div class="side sideL">
     <div class="panel"><h2>ホールド</h2><canvas id="hold"></canvas></div>
+    <div class="calmBar" id="calmBar" hidden title="潮のゲージ：魚を撃つとたまる。潮のキーを押している間、ガラス片とクラゲがゆっくりになる"><i id="calmFill"></i></div>
     <div class="panel stat ammo"><span>弾</span><b id="ammo">3 / 6</b><small id="ammoN"></small></div>
     <div class="panel stat"><span>スコア</span><b id="score">0</b></div>
     <div class="panel duo"><div class="stat"><span>レベル</span><b id="level">1</b></div><div class="stat"><span>ライン</span><b id="lines">0</b></div></div>
@@ -757,9 +765,9 @@ let bx=bx0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 //   greenH＝積み上げがこの段数（見える20行を下から7・7・6に分けた2つ目の区画＝8段目）に届いているときだけ緑が出る（届いていなければピンク）。
 //   潮のクラゲが一気に来すぎる → tideN（同日 RlKu：3・5匹では決着がつかない → 前の 2・5・8匹に戻した）＝さざ波・大波・大しけで送る数、tideSlow＝送る間隔の倍率、sendHold＝送られてくるクラゲが待っている間はふつうのクラゲを出さない。2026-12-03 全モード1・3・5匹にしたので tideN は外した（TIDE_ATK の send で決まる）
 // soft＝緑のクラゲが奥3だけを壊す（2026-12-03 表面3はやめた）・ミニを倒すと弾がさらに1発・深い海でガラス片が少し速くなる（deepSlow倍）
-const MODES={easy:{name:'イージー',comboAtk1:true,lineAmmo:3,slow:2.2,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,lvCap:10,comboSec:8,noRush:true,gapFix:true,note:'いちばんやさしい・とてもゆっくり落ちる'},
-  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.2,ammo0:8,max:25,rainSlow:1.5,jspd:1.1,refund:true,double:.03,pieceAmmo:2,lineAmmo:2,calm:true,greenBy:[0,.5,.9],hGap:[1.25,2],soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1,lvCap:20,hard:true,note:'ゆっくり落ちる・一気に落とせる'},
-  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1.2,refund:true,double:.03,pieceAmmo:4,lineAmmo:3,calm:true,greenBy:[.3,.6,.9],hGap:[1.25,2],hard:true,comboSec:8,slidein:true,fallCap:449,lvCap:20,note:'速く落ちる・すべりこみあり'}};
+const MODES={easy:{name:'イージー',comboAtk1:true,lineAmmo:3,slow:2.2,ammo0:8,max:25,rainSlow:1.5,jspd:1,refund:true,double:0,pieceAmmo:2,soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,lvCap:10,comboSec:8,noRush:true,gapFix:true,calmTide:true,calmSlow:.5,calmSec:16,calmPts:.8,note:'いちばんやさしい・とてもゆっくり落ちる'},
+  normal:{name:'ノーマル',comboAtk1:true,lineAtk:[0,0,1,2,4],slow:1.2,ammo0:8,max:25,rainSlow:1.5,jspd:1.1,refund:true,double:.03,pieceAmmo:2,lineAmmo:2,calm:true,greenBy:[0,.5,.9],hGap:[1.25,2],soft:true,greenRate:.1,greenH:8,tideSlow:1.5,sendHold:true,comboSec:8,deepSlow:1,lvCap:20,hard:true,calmTide:true,calmSlow:.6,calmSec:12,calmPts:.8,note:'ゆっくり落ちる・一気に落とせる'},
+  master:{name:'マスター',slow:1,ammo0:5,max:25,rainSlow:1.2,jspd:1.2,refund:true,double:.03,pieceAmmo:4,lineAmmo:3,calm:true,greenBy:[.3,.6,.9],hGap:[1.25,2],hard:true,comboSec:8,slidein:true,fallCap:449,lvCap:20,calmTide:true,calmSlow:.7,calmSec:10,calmJelly:.1,calmPts:.8,note:'速く落ちる・すべりこみあり'}};
 // fallCap＝ソロでの1マス落ちる間隔の上限（ミリ秒）。2026-12-04 RlKu「マスターは最初から速く」→ 0.45秒（Lv4・潮1段相当）から始まり、レベルや潮でそれより速くなったら今までどおり。点・レベルは変えない。対戦では使わない
 // 2026-12-04 RlKu：ノーマルは弾をガラス片2個で1発に加えて1列で2発（RlKu「元の増え方とプラスで」）・クラゲがときどき2匹（10%）。マスターは最大25発・ガラス片4個で1発（列の3発はそのまま）・クラゲの速さはふつう・2匹は25%→10%
 // 同日あと（RlKu「ノーマルとマスターの難易度が落ちている」）：ノーマルは落ちる速さ Lv1 1.60→1.20秒・クラゲの速さ1.1倍、マスターはクラゲの速さ1.2倍に戻す（2匹は10%のまま）
@@ -800,11 +808,11 @@ function setMode(m){if(!MODES[m])return;mode=m;if(cpuReady)setCpuLv(CPU_OF[m]);t
   best=+recGet(bestKey())||0;
   MAXA=MODES[m].max;if(state!=='play'&&state!=='pause')ammo=MODES[m].ammo0;
   for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===m);
-  $('modeP').textContent=MODES[m].note;$('maxF').textContent=MODES[m].max;$('ruleAmmo').textContent=$('howAmmo').textContent=ammoRule(m);$('pad').querySelector('[data-a=drop]').hidden=!MODES[m].hard;
+  $('modeP').textContent=MODES[m].note;$('maxF').textContent=MODES[m].max;$('ruleAmmo').textContent=$('howAmmo').textContent=ammoRule(m);$('pad').querySelector('[data-a=drop]').hidden=!MODES[m].hard;if(typeof vsHud==='function'&&cpuReady){vsHud();size()}
   $('best').textContent=best.toLocaleString();if($('rankL'))renderRank(-1);if(typeof hud==='function'&&grid)hud()}
 
 let grid,cur,bag,queue,held,canHold,score,lines,level,state='idle',dropAcc,lockT,lockMoves,clearing,last,cell=28;
-const keys={left:false,right:false,down:false};let dasDir=0,dasT=0,arrT=0;
+const keys={left:false,right:false,down:false,tide:false};let dasDir=0,dasT=0,arrT=0;
 // 遊び方：PLAY＝endless（エンドレス）／cpu（ソロ対戦）／online（オンライン対戦）。VS＝対戦（ソロ対戦かオンライン対戦）、ONLINE＝オンライン対戦
 // 対戦モード：VS＝対戦中か、P＝2人の盤面（0＝自分、1＝コンピューターかネットの向こうの人）、who＝いま動かしている盤面、garb＝その盤面に来ているおじゃま列の数、rng＝ガラス片の順番を作る乱数
 let PLAY='endless',ONLINE=false,tide=0,flood=0,roundT=0,VS=false,P=[{},{}],who=null,garb=0,rng=Math.random,rcell=15,cpuLv='normal',wins=[0,0],roundN=0,matchDone=true;const quiet=()=>!!(who&&who.cpu);
@@ -816,7 +824,7 @@ function take(){while(queue.length<6){if(!bag.length)bag=newBag();queue.push(bag
 function make(t){const m=SH[t].map(r=>r.slice());return{t,m,r:0,x:Math.floor((COLS-m.length)/2),y:1}}
 function fits(m,x,y){for(let i=0;i<m.length;i++)for(let j=0;j<m.length;j++)if(m[i][j]){const gx=x+j,gy=y+i;if(gx<0||gx>=COLS||gy>=ROWS||(gy>=0&&grid[gy][gx]))return false}return true}
 function spawn(t){cur=make(t||take());dropAcc=0;lockT=0;lockMoves=0;if(!fits(cur.m,cur.x,cur.y))over();else{cur.y++;if(!fits(cur.m,cur.x,cur.y))cur.y--}}
-function reset1(){$('pmore').hidden=true;unhold();grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;calmAt=0;abyss=false;abyssT=0;darkK=0;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
+function reset1(){$('pmore').hidden=true;unhold();grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;calmAt=0;abyss=false;abyssT=0;darkK=0;placed=0;if(!VS)tide=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
 // テストモード：URLの最後に ?test（前の ?check でもよい）を付けて開いたときだけ。左上の「テスト」で条件を入れて、その状況を作る。ベストとランキングに記録しない
 const CHECK=/(^|[?&#])(check|test)/.test(location.search+location.hash);let testNoAuto=false;
 function speed(){const M=MODES[mode],lv=Math.min(effLv(),M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow);const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
@@ -854,7 +862,7 @@ function lock(){
   const full=[];grid.forEach((r,i)=>{if(r.every(Boolean))full.push(i)});
   cur=null;canHold=true;
   if(full.length){clearing={rows:full,t:0,ts}}
-  else{if(!MODES[mode].comboSec)combo=-1;if(ts){const p=(ts===2?400:100)*level;score+=p;say(`${ts===2?'すべりこみ':'小さなすべりこみ'} +${p}`)}if(VS&&garb)takeGarb();if(state==='play')spawn()}
+  else{if(!MODES[mode].comboSec)combo=-1;if(ts){const p=Math.round((ts===2?400:100)*level*calmPts());score+=p;say(`${ts===2?'すべりこみ':'小さなすべりこみ'} +${p}`)}if(VS&&garb)takeGarb();if(state==='play')spawn()}
   hud();
 }
 // 点数は今の公式ルールと同じ形：
@@ -998,12 +1006,14 @@ function finishClear(){
   if(pts){const hard=pts===4||ts>0;let p=(ts===2?TS_PTS[pts]:ts===1?MINI_PTS[Math.min(pts,2)]:LINE_PTS[pts])*level;
     const msg=[];if(ts)msg.push(ts===2?'すべりこみ':'小さなすべりこみ');if(pts===4)msg.push('4列消し');
     if(hard&&b2b){p=Math.round(p*1.5);msg.push('連続 ×1.5')}b2b=hard;
-    const cb=combo>0?50*combo*level:0;if(cb)msg.push(`${combo}コンボ +${cb}`);score+=p+cb;if(msg.length)say(...msg)}
+    const cb=combo>0?50*combo*level:0;if(cb)msg.push(`${combo}コンボ +${cb}`);const cm=calmPts();if(cm<1)msg.push(`ゆっくり ×${cm}`);score+=Math.round((p+cb)*cm);if(msg.length)say(...msg)}// ゆっくりの間は calmPts 倍（2026-12-11 RlKu）
   if(VS&&LINE_ATK)attack(n,ts,wasB2b);if(combo>0)comboSnd(combo);else clearSnd(n);// おじゃま列だけを消したときも鳴らす。コンボ中はコンボの音だけ
   lines+=n;{const LA=MODES[mode].pieceAmmo?(MODES[mode].lineAmmo||0):(MODES[mode].lineAmmo||1);if(LA)ammo=Math.min(MAXA,ammo+n*LA)}level=VS?vsLevel():Math.floor(lines/10)+1;clearing=null;spawn();hud();
 }
 // ランキング：この端末のブラウザに、モードごと上位10件を保存
 // 画面に出すのは上位 RANKN 件。HIST_MIN 点を超えた記録は「歴代ランキング」として最大 HIST_MAX 件残す
+// ゆっくり（潮を落ち着かせる）を足す前の記録には、ランキングで印を付ける（記録の日時 played・date がこれより前）。公開した時刻にする
+const CALM_SINCE=Date.parse('2026-12-11T14:06:00+09:00');
 const RANKN=5,HIST_MIN=1000,HIST_MAX=100;const rankKey=m=>'seaglass-rank-'+m;let pending=null;
 function loadRank(m){try{const a=JSON.parse(recGet(rankKey(m))||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r.score==='number'):[]}catch(e){return[]}}
 function saveRank(m,a){recSet(rankKey(m),JSON.stringify(a))}
@@ -1095,6 +1105,8 @@ async function acctGo(make){const id=$('acId').value.trim().toLowerCase(),pw=$('
 function qualifies(m,sc){const a=loadRank(m);return sc>0&&(sc>HIST_MIN||a.length<RANKN||sc>a[RANKN-1].score)}
 function rankRow(r,i,me){const li=document.createElement('li');if(i===me)li.className='me';
   for(const t of[(i+1)+'.',String(r.name||'名無し'),Number(r.score).toLocaleString()]){const sp=document.createElement('span');sp.textContent=t;li.append(sp)}
+  // ゆっくり（潮を落ち着かせる）を足す前の記録には、名前の前に印（2026-12-11 RlKu）
+  const at=+(r.played||r.date||0);if(at&&at<CALM_SINCE){const o=document.createElement('i');o.className='old';o.textContent='旧';o.title='ゆっくり（潮を落ち着かせる）を足す前の記録';li.children[1].prepend(o)}
   if(r.acct&&r.acct!==r.name){const a=document.createElement('small');a.className='ac';a.textContent='@'+r.acct;li.children[1].append(a);li.children[1].title=`${r.name}（アカウント ${r.acct}）`}
   return li}
 // 2026-12-04 RlKu：ネットにつながっているときは、みんな（ログインした人）のエンドレスの記録でランキングを作る。「この端末」で今までのランキングも見られる
@@ -1310,7 +1322,7 @@ function updJ(dt){
 const TGT_GAP=[3.5,7],TGT_ROOM=2;
 const TARGETS={
   fish:{name:'小魚',w:6,move:'swim',spd:2.4,lv:.12,r:.32,hit:.55,tide:1,ammo:0,cpu:1,col:'#ffc95e',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#ffc95e','#f2a93b'),
-    note:'盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。'},
+    note:'盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。エンドレスでは、ゆっくりにできる潮のゲージが0.8秒分たまります。'},
   // お助けの魚（2026-12-04 RlKu：金の小魚をトビウオに置きかえ、サヨリを足す。潮はためない）。help＝当てたときの自分の盤面へのお助け（cut：下の2段を消す／bar：次を棒のガラス片に）、hop＝跳ねる高さ
   tobiuo:{name:'トビウオ',w:1,move:'swim',spd:4.4,lv:.15,r:.27,hit:.5,tide:0,ammo:0,help:'cut',hop:.7,cpu:.6,col:'#bfe6ff',draw:(c,X,Y,r,o)=>drawTobiuo(c,X,Y,r,o.dir,o.t),
     note:'ときどき出る、跳ねながら速く横切る魚。当てると、下の2段が消えて、2列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。'},
@@ -1405,11 +1417,12 @@ function spawnTgt(kind){kind=kind||pickTgt();const T=TARGETS[kind],spd=T.spd+lev
   let top=ROWS;for(let y=HID;y<ROWS&&top===ROWS;y++)if(grid[y].some(Boolean))top=y;
   const lo=1.2,hi=Math.max(lo,Math.min(ROWS-HID-3,top-HID-TGT_ROOM)),dir=Math.random()<.5?1:-1,y0=lo+Math.random()*(hi-lo),ph=Math.random()*6;
   for(let i=0;i<n;i++)fishes.push({kind,x:(dir>0?-.6:COLS+.6)-dir*i*.85,y0:y0+(i%2?.35:0),y:0,dir,spd,t:0,ph:ph+i*.5})}
-function updTgt(dt){if(testNoAuto&&!fishes.length)return;
+// cs＝潮が落ち着いている間の遅さ。泳いでくる魚（的）は遅くし、さらに深い海の敵（abyss）と出る間隔は変えない（2026-12-11 RlKu）
+function updTgt(dt,cs=1){if(testNoAuto&&!fishes.length)return;
   if(!testNoAuto){if(!fishT)fishT=tgtGap();fishT-=dt;if(fishT<=0){fishT=tgtGap();spawnTgt()}}
-  for(const f of fishes){f.t+=dt/1000;if(TARGETS[f.kind].move==='moray')continue;
-    if(TARGETS[f.kind].move==='rise'){f.y-=f.spd*dt/1000;f.x=Math.min(COLS-.4,Math.max(.4,f.x0+.35*Math.sin(f.t*2+f.ph)));if(f.y<-1)f.gone=true}
-    else{const H=TARGETS[f.kind].hop;f.x+=f.dir*f.spd*dt/1000;f.y=H?f.y0-H*Math.abs(Math.sin(f.t*3.2+f.ph)):f.y0+.3*Math.sin(f.t*2.6+f.ph);if(f.dir>0?f.x>COLS+1:f.x<-1)f.gone=true}}
+  for(const f of fishes){const fd=TARGETS[f.kind].abyss?dt:dt*cs;f.t+=fd/1000;if(TARGETS[f.kind].move==='moray')continue;
+    if(TARGETS[f.kind].move==='rise'){f.y-=f.spd*fd/1000;f.x=Math.min(COLS-.4,Math.max(.4,f.x0+.35*Math.sin(f.t*2+f.ph)));if(f.y<-1)f.gone=true}
+    else{const H=TARGETS[f.kind].hop;f.x+=f.dir*f.spd*fd/1000;f.y=H?f.y0-H*Math.abs(Math.sin(f.t*3.2+f.ph)):f.y0+.3*Math.sin(f.t*2.6+f.ph);if(f.dir>0?f.x>COLS+1:f.x<-1)f.gone=true}}
   updAbyss(dt);fishes=fishes.filter(f=>!f.gone)}
 function hitTgt(f,x,y){const T=TARGETS[f.kind];
   // hp のある的（ウツボ）は、hp 発当てるまで残る。途中の当たりでは点も連続ボーナスも動かない
@@ -1417,14 +1430,14 @@ function hitTgt(f,x,y){const T=TARGETS[f.kind];
   f.gone=true;fishes=fishes.filter(g=>!g.gone);streak++;const p=SHOT_PTS*streak;score+=p;
   if(T.ammo&&ammo<MAXA){ammo=Math.min(MAXA,ammo+T.ammo);fx.push({k:'m',x:f.x,y:f.y+.6,t:0,life:.8,txt:`+${T.ammo}発`})}
   fx.push({k:'h',x,y,t:0,life:.3});burst(f.x,f.y,T.col,12);fx.push({k:'s',x:f.x,y:f.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p});miniSnd(streak);
-  if(VS&&T.tide)addTide(T.tide*tideMul());
+  if(VS&&T.tide)addTide(T.tide*tideMul());else if(calmOn())addCalm((T.tide||CALM_OTHER)*tideMul());// 潮を落ち着かせる：小魚1・群れ1匹0.5・ほかの的（トビウオ・サヨリ・泡など）CALM_OTHER
   if(T.help==='cut')cutRows(TOBI_ROWS);else if(T.help==='bar')giveBar()}
 // トビウオのお助け：下の段を n 段消す（2026-12-04 RlKu：1段→2段）。1段ずつ、おじゃま列（灰色のマス）のある段があればそのうち一番下、なければいちばん下を消す。消える途中の段は選ばない。
 // 点は消した段の数の列消しと同じ（LINE_PTS[n]×レベル。2026-12-04 RlKu「消えた列はスコアに足されていい」）。「ライン」の数には入れない
 const TOBI_ROWS=2;
 function cutRows(n){let k=0,yMin=ROWS;for(let i=0;i<n;i++){const y=cutRow();if(y<0)break;k++;yMin=Math.min(yMin,y)}
   if(!k){say('下の段はからっぽ');return}
-  const p=LINE_PTS[k]*level;score+=p;fx.push({k:'s',x:COLS/2,y:yMin-HID-.3,t:0,life:.9,txt:'+'+p});say(`トビウオ！下の${k}段が消えた`)}
+  const p=Math.round(LINE_PTS[k]*level*calmPts());score+=p;fx.push({k:'s',x:COLS/2,y:yMin-HID-.3,t:0,life:.9,txt:'+'+p});say(`トビウオ！下の${k}段が消えた`)}
 function cutRow(){const busy=y=>clearing&&clearing.rows.includes(y);let y=-1,yg=-1;
   for(let i=ROWS-1;i>=0;i--){if(busy(i)||!grid[i].some(Boolean))continue;if(y<0)y=i;if(grid[i].includes('G')){yg=i;break}}
   if(yg>=0)y=yg;if(y<0)return -1;
@@ -1470,9 +1483,9 @@ function shoot(px,py){
   ammo-=onB?BLOCK_COST:1;
   if(hit){fx.push({k:'h',x,y,t:0,life:.3});
     if(--hit.hp<=0&&hit.kind==='mini'){hit.dead=true;jellies=jellies.filter(j=>!j.dead);const k=rain?++rain.killed:1,p=MINI_J_PTS*k;score+=p;
-      ammo=Math.min(MAXA,ammo+(MODES[mode].refund?1:0)+(MODES[mode].soft?MINI_EASY_AMMO:0));burst(hit.x,hit.y,JCOL.mini,10);fx.push({k:'s',x:hit.x,y:hit.y-.4,t:0,life:.7,txt:'+'+p});miniSnd(k);if(VS)addTide(TIDE_MINI);
+      ammo=Math.min(MAXA,ammo+(MODES[mode].refund?1:0)+(MODES[mode].soft?MINI_EASY_AMMO:0));burst(hit.x,hit.y,JCOL.mini,10);fx.push({k:'s',x:hit.x,y:hit.y-.4,t:0,life:.7,txt:'+'+p});miniSnd(k);if(VS)addTide(TIDE_MINI);else if(calmOn())addCalm((MODES[mode].calmJelly??CALM_JELLY)*tideMul());
       if(rain&&rain.killed===rain.n){if(!quiet())setTimeout(fanfareSnd,260);say('ミニクラゲ 全部阻止！')}}
-    else if(hit.hp<=0){hit.dead=true;jellies=jellies.filter(j=>!j.dead);streak++;const p=SHOT_PTS*streak;score+=p;if(MODES[mode].refund)ammo=Math.min(MAXA,ammo+1);burst(hit.x,hit.y,JCOL[hit.kind]||JCOL.pink,18);miniSnd(streak);if(VS)addTide((hit.sent?TIDE_BACK:1)*tideMul());fx.push({k:'s',x:hit.x,y:hit.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p})}
+    else if(hit.hp<=0){hit.dead=true;jellies=jellies.filter(j=>!j.dead);streak++;const p=SHOT_PTS*streak;score+=p;if(MODES[mode].refund)ammo=Math.min(MAXA,ammo+1);burst(hit.x,hit.y,JCOL[hit.kind]||JCOL.pink,18);miniSnd(streak);if(VS)addTide((hit.sent?TIDE_BACK:1)*tideMul());else if(calmOn())addCalm((MODES[mode].calmJelly??CALM_JELLY)*tideMul());fx.push({k:'s',x:hit.x,y:hit.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p})}
     hud();return}
   if(onB){burst(gx+.5,gy-HID+.5,COL[grid[gy][gx]],10);grid[gy][gx]=null;fx.push({k:'h',x,y,t:0,life:.3});fx.push({k:'m',x:gx+.5,y:gy-HID-.3,t:0,life:.7,txt:`-${BLOCK_COST}発`})}
   else{fx.push({k:'m',x,y,t:0,life:.35});streak=0}
@@ -1568,6 +1581,7 @@ function draw(dt){
       if(cur.y+i>=HID)block(c,px,(cur.y+i-HID)*cell,cell,COL[cur.t])}))}
   drawJ(c);drawDark(c,dt);drawFx(c,dt);c.restore();
   if(VS&&garb){const h=Math.min(ROWS-HID,garb)*cell;c.save();c.fillStyle='#ff5a4a';c.globalAlpha=.9;c.fillRect(0,H-h,Math.max(3,cell*.16),h);c.restore()}
+  if(calmNow&&!quiet()){c.save();c.fillStyle='#6fd0ff';c.globalAlpha=.08;c.fillRect(0,0,COLS*cell,H);c.restore()}// 潮が落ち着いている間は、盤面をうっすら青く
   if(VS&&flood>0){const h=H*Math.min(1,flood/TIDE_TIME),w=Math.max(3,cell*.16);c.save();c.fillStyle='#6fd0ff';c.globalAlpha=.9;c.fillRect(COLS*cell-w,H-h,w,h);c.restore()}
   if(aim.on&&state==='play'&&ammo>0&&!quiet()){const tx=Math.floor(aim.x/cell),ty=Math.floor(aim.y/cell),gy=ty+HID;
     const onJ=jellies.some(j=>Math.hypot(j.x-aim.x/cell,j.y-aim.y/cell)<.7)||fishes.some(f=>tgtAt(f,aim.x/cell,aim.y/cell));
@@ -1597,28 +1611,30 @@ function size(){
   const narrow=innerWidth<520,side=narrow?72:120,pad=narrow?6:10;
   // cmp＝スマホ幅の対戦：相手の盤面を右の欄の下に小さく入れる（スマホ版だけの節の phoneVS）。wide＝相手の盤面を横に並べる（PC）
   const cmp=VS&&narrow,wide=VS&&!cmp;phoneVS(cmp);
-  const availW=innerWidth-2*side-(narrow?12:40)-2*pad-16,avH=innerHeight-(PHONE()?250:110)-2*pad-(VS?TIDE_ROW_H:0);// 対戦は盤面の下の潮の行の分を引く。スマホは下のボタンの分も引く
+  const availW=innerWidth-2*side-(narrow?12:40)-2*pad-16,avH=innerHeight-(PHONE()?250:110)-2*pad-(VS||calmOn()&&PHONE()?TIDE_ROW_H:0);// 対戦は盤面の下の潮の行の分を引く。スマホは下のボタンの分も引く
   cell=Math.max(14,Math.floor(Math.min((availW-(wide?40:0))/(COLS*(wide?1.55:1)),avH/(ROWS-HID),34)));rcell=cmp?Math.max(4,Math.floor((side-12)/COLS)):Math.max(8,Math.floor(cell*.55));
   const d=devicePixelRatio||1,W=COLS*cell,H=(ROWS-HID)*cell;
   // 見出し（最長は「モードを選んでスタート」11文字）が盤面の幅に1行で入る大きさにする
   $('ov').style.setProperty('--tfs',Math.max(14,Math.min(28,Math.floor((W-36)/11.5)))+'px');
   bc.width=W*d;bc.height=H*d;bc.style.width=W+'px';bc.style.height=H+'px';bx0.setTransform(d,0,0,d,0,0);
   const RW=COLS*rcell,RH=(ROWS-HID)*rcell;rc.width=RW*d;rc.height=RH*d;rc.style.width=RW+'px';rc.style.height=RH+'px';$('rival').style.width=cmp?'':(RW+12)+'px';rbx.setTransform(d,0,0,d,0,0);
-  if(queue)drawSide();if(grid)draw(0);
+  if(queue)drawSide();if(grid)draw(0);if(typeof calmPos==="function")calmPos();
 }
 
 // 1つの盤面を dt ミリ秒進める。human＝キーボードで動かす盤面（押しっぱなしの移動・下キーはこちらだけ）
 function step(dt,human){
   if(VS){level=vsLevel();if(flood>0)flood=Math.max(0,flood-dt)}
+  const cs=calmStep(dt,human);// 潮が落ち着いている間（エンドレス）は、モードの calmSlow 倍
+
   if(combo>=0&&MODES[mode].comboSec&&!clearing){comboT-=dt;if(comboT<=0){comboT=0;combo=-1}}// コンボのゲージ（消している間は止める）
   if(clearing){clearing.t+=dt;if(clearing.t>=220)finishClear()}
   else if(cur){
     if(human&&dasDir){dasT+=dt;if(dasT>=160){arrT+=dt;while(arrT>=40){arrT-=40;if(!move(dasDir))break}}}
-    const kd=human&&keys.down;dropAcc+=dt;const fm=!human&&who&&who.cpu&&who.ai&&who.ai.p&&who.ai.p.down&&cpuL().fallMul;const sp=kd?Math.min(40,speed()/10):fm?speed()/MODES[mode].slow/fm:speed();// 弱いコンピューターは、置く場所に動かし終わったら、モードのゆっくり度を使わず標準の速さの fallMul 倍で落ちる（動かす前から速いと、動かしきれずにずれる）
+    const kd=human&&keys.down;dropAcc+=kd?dt:dt*cs;const fm=!human&&who&&who.cpu&&who.ai&&who.ai.p&&who.ai.p.down&&cpuL().fallMul;const sp=kd?Math.min(40,speed()/10):fm?speed()/MODES[mode].slow/fm:speed();// 弱いコンピューターは、置く場所に動かし終わったら、モードのゆっくり度を使わず標準の速さの fallMul 倍で落ちる（動かす前から速いと、動かしきれずにずれる）
     while(dropAcc>=sp&&cur){dropAcc-=sp;if(kd?!soft():!fits(cur.m,cur.x,cur.y+1))break;if(!kd){cur.y++;cur.rot=false}}
     if(cur&&!fits(cur.m,cur.x,cur.y+1)){lockT+=dt;if(lockT>=LOCK_DELAY||lockMoves>=15&&lockT>=Math.min(100,LOCK_DELAY))lock()}else lockT=0;
   }
-  if(state==='play'){updJ(dt);updTgt(dt)}
+  if(state==='play'){updJ(dt*cs);updTgt(dt,cs)}
 }
 // コンボのゲージ：残りの時間を棒で出す（前の決まりのときは、つながっている間ずっと満タン）
 function comboHud(){const sec=MODES[mode].comboSec,on=combo>=0;$('comboN').textContent=combo>0?combo:'—'}
@@ -1637,7 +1653,7 @@ function frame(now){
     if(VS)roundT+=dt;step(dt,true);
     if(VS&&!ONLINE&&state==='play'){saveP(P[0]);loadP(P[1]);try{cpuThink(dt);if(state==='play')step(dt,false)}finally{saveP(P[1]);loadP(P[0])}}
     if(VS){if(garb>oppSeen)oppSnd();oppSeen=garb}// 自分の盤面（P[0]）に来ているおじゃま列が増えたら鳴らす（ソロ対戦・オンライン対戦とも）
-    drawSide();if(VS)tideHud();comboHud();
+    drawSide();if(VS||calmOn())tideHud();comboHud();
   }
   if(VS&&P[1].grid){saveP(P[0]);loadP(P[1]);const sb=bx,sc=cell;bx=rbx;cell=rcell;try{draw(dt)}finally{bx=sb;cell=sc;saveP(P[1]);loadP(P[0])}}
   draw(dt);comboFrame();const pih=!(state==='pause'&&!quitAsk);if($('pInfo').hidden!==pih){$('pInfo').hidden=pih;$('ov').classList.toggle('pz',!pih)}// モードと勝ちは一時停止中だけ
@@ -1648,12 +1664,12 @@ function press(a){
   if(a==='left'||a==='right'){const d=a==='left'?-1:1;keys[a]=true;dasDir=d;dasT=0;arrT=0;move(d)}
   else if(a==='down'){keys.down=true;dropAcc=0;if(cur&&!clearing)soft()}
   else if(a==='drop'){if(MODES[mode].hard)hard()}else if(a==='cw')rotate(1);else if(a==='ccw')rotate(-1);else if(a==='hold')hold();
-  else if(a==='tide')fireTide();
+  else if(a==='tide'){if(calmOn())keys.tide=true;else fireTide()}
   else if(a==='shoot'){if(aim.on)shoot(aim.x,aim.y);else fx.push({k:'m',x:COLS/2,y:1.2,t:0,life:.9,txt:'照準を盤面へ'})}// キーで撃つ：マウスの照準の所へ
 }
-function release(a){if(a==='left'||a==='right'){keys[a]=false;const o=a==='left'?'right':'left';dasDir=keys[o]?(o==='left'?-1:1):0;dasT=0}else if(a==='down')keys.down=false}
+function release(a){if(a==='left'||a==='right'){keys[a]=false;const o=a==='left'?'right':'left';dasDir=keys[o]?(o==='left'?-1:1):0;dasT=0}else if(a==='down')keys.down=false;else if(a==='tide')keys.tide=false}
 // キー設定：操作ごとに2つまで。今の配置と、お気に入り5個をこの端末に保存
-const ACTS=[['left','左へ移動'],['right','右へ移動'],['down','落とす'],['drop','一気に落とす（イージー以外）'],['cw','右回転'],['ccw','左回転'],['hold','ホールド'],['shoot','撃つ（照準の所へ）'],['tide','潮を撃ち出す（対戦）'],['pause','一時停止']];
+const ACTS=[['left','左へ移動'],['right','右へ移動'],['down','落とす'],['drop','一気に落とす（イージー以外）'],['cw','右回転'],['ccw','左回転'],['hold','ホールド'],['shoot','撃つ（照準の所へ）'],['tide','潮（対戦：撃ち出す／エンドレス：押している間ゆっくり）'],['pause','一時停止']];
 // 2026-12-03 RlKu：初期配置を左手と右手に分けた（移動 J/L、落とす K、一気に落とす I、回転 F/S、ホールド D、撃つ E、潮 Space、一時停止 P）
 const DEF_KEYS={left:['KeyJ',''],right:['KeyL',''],down:['KeyK',''],drop:['KeyI',''],cw:['KeyF',''],ccw:['KeyS',''],hold:['KeyD',''],shoot:['KeyE',''],tide:['Space',''],pause:['KeyP','']};
 const FAVN=5,NOBIND=['Escape','Tab','MetaLeft','MetaRight','CapsLock'];
@@ -1735,8 +1751,8 @@ addEventListener('keydown',e=>{
 // 2026-12-11 デバッグの報告「イージーで勝手にガラス片が右端まで寄せられる」：移動キーを押したままオプション・テスト・名前の欄に移って離すと、
 // 離したことが伝わらず、押しっぱなしの移動が続いていた（左を押しても戻り、次のゲームにも残る）。移動・下は、どこで離しても離したことにする。
 // 一時停止・ゲームの始まりでも、押しっぱなしを消す（unhold）
-function unhold(){keys.left=keys.right=keys.down=false;dasDir=0;dasT=0;arrT=0}
-addEventListener('keyup',e=>{const a=map[e.code];if(a==='left'||a==='right'||a==='down'){release(a);return}if(e.target===$('nameI')||optOpen||testOpen)return;if(a)release(a)});
+function unhold(){keys.left=keys.right=keys.down=keys.tide=false;dasDir=0;dasT=0;arrT=0}
+addEventListener('keyup',e=>{const a=map[e.code];if(a==='left'||a==='right'||a==='down'||a==='tide'){release(a);return}if(e.target===$('nameI')||optOpen||testOpen)return;if(a)release(a)});
 addEventListener('blur',()=>{unhold();if(state==='play'&&!ONLINE)pause()});
 // ===================== スマホ版だけ（ここから） =====================
 // スマホ（指で操作する端末か、幅700px以下）のときだけ使うもの。CSS の「スマホ版だけ」と、メモ「シーグラス・ドロップ_スマホ版」も合わせて見る。
@@ -1827,7 +1843,10 @@ function showTitle(){if(pending)return;if(ONLINE)netLeave();quitAsk=false;$('pmo
 /* 選択の音はタイトルの「はじめる」でも鳴らす（2026-12-04 RlKu） */$('tStart').addEventListener('click',()=>{if(!titleOn)return;selSnd('ok');hideTitle()});$('psBack').addEventListener('click',backToTitle);$('toTitle').addEventListener('click',e=>{e.currentTarget.blur();showTitle()});
 $('prGo').addEventListener('click',prepGo);$('prBack').addEventListener('click',prepBack);$('toPrep').addEventListener('click',e=>{e.currentTarget.blur();toPrep()});
 $('pauseB').addEventListener('click',e=>{pause();e.currentTarget.blur()});
-$('fireB').addEventListener('click',e=>{fireTide();e.currentTarget.blur()});// 潮を撃ち出す（押したあとはスペースキーがボタンに取られないよう選択を外す）
+$('fireB').addEventListener('click',e=>{if(!calmOn())fireTide();e.currentTarget.blur()});// 潮を撃ち出す（押したあとはスペースキーがボタンに取られないよう選択を外す）
+// エンドレスでは押している間だけ潮を落ち着かせる（指・マウスを離すか外れたら止める）
+$('fireB').addEventListener('pointerdown',e=>{if(!calmOn()||state!=='play')return;e.preventDefault();e.currentTarget.setPointerCapture?.(e.pointerId);keys.tide=true});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])$('fireB').addEventListener(ev,()=>{if(calmOn())keys.tide=false});
 $('resetB').addEventListener('click',e=>{e.currentTarget.blur();if(state!=='pause')return;if(VS)matchDone=true;reset()});
 const at=e=>{const r=bc.getBoundingClientRect();aim.x=e.clientX-r.left;aim.y=e.clientY-r.top};
 bc.addEventListener('pointermove',e=>{at(e);aim.on=e.pointerType==='mouse'});
@@ -1855,6 +1874,12 @@ for(const b of $('histModes').querySelectorAll('button'))b.addEventListener('cli
 for(const b of document.querySelectorAll('.rkSw button'))b.addEventListener('click',()=>{if(rkSrc!==b.dataset.s)selSnd('mv');rkSrc=b.dataset.s;try{localStorage.setItem('seaglass-rksrc',rkSrc)}catch(e){}renderRank(-1);if(optOpen)renderHist()});
 /* 変更内容（パッチノート）：新しい更新を上に足す。id は足すたびに新しいものにする（NEW の印はこれで決まる） */
 const NOTES=[
+  {id:'2026-12-11-calm',date:'2026年12月11日',title:'エンドレス：潮を落ち着かせて、ゆっくりにできるように',items:[
+    '魚を撃つと、左の欄と盤面の間にある潮のゲージがたまります（小魚1匹で0.8秒分。トビウオ・サヨリ・泡はその0.8、クラゲは0.2。マスターのクラゲは0.1）。',
+    '潮のキー（初期は Space、スマホは盤面の下の「ゆっくり」）を押している間だけゲージを使い、ガラス片・クラゲ・泳いでくる魚がゆっくりになります。',
+    'ゆっくりの度合いとゲージの最大：イージー0.5倍・16秒、ノーマル0.6倍・12秒、マスター0.7倍・10秒。さらに深い海の敵はゆっくりになりません。',
+    'ゆっくりの間に消した列の点は0.8倍です。',
+    'ランキングでは、この更新より前の記録の名前の前に「旧」と付きます。']},
   {id:'2026-12-11-rank',date:'2026年12月11日',title:'みんなのランキングの見せ方を変更',items:[
     '同じアカウントの同じ名前は、いちばん高い記録だけを出すようにしました。',
     '1つのアカウントから載るのは、最高点の高い2つの名前までです。',
@@ -1971,12 +1996,14 @@ function roundOver(win,quit){$('pmore').hidden=true;state='over';cur=null;quitAs
   // 3本勝負の途中（次の勝負へ）は、モード＝コンピューターの強さを変えられない（2026-12-02 RlKu）→「モードを変える」は勝負がついてから出す
   prepBtn();$('ov').hidden=false;vsHud();setTimeout(()=>$('ovB').focus(),0)}
 const CPU_NAME={weak:'弱い',normal:'ふつう',strong:'強い'};
-function tideHud(){const mine=who!==P[1],me=mine?tide:P[0].tide,cp=mine?P[1].tide:tide,ms=(mine?stock:P[0].stock)||0,cs=(mine?P[1].stock:stock)||0;
+function tideHud(){if(!VS)return calmHud();$('stkMe').hidden=false;const mine=who!==P[1],me=mine?tide:P[0].tide,cp=mine?P[1].tide:tide,ms=(mine?stock:P[0].stock)||0,cs=(mine?P[1].stock:stock)||0;
   $('tideMe').style.width=Math.min(100,(me||0)/TIDE_MAX*100)+'%';$('tideCpu').style.width=Math.min(100,(cp||0)/TIDE_MAX*100)+'%';
   const pip=n=>'●'.repeat(n)+'○'.repeat(TIDE_STOCK-n);$('stkMe').textContent=pip(ms);$('stkCpu').textContent=pip(cs);
   const b=$('fireB'),k=keyName(binds.tide[0]||binds.tide[1]),kt=k==='なし'?'':' '+k;b.disabled=!ms;const bt=ms?`${TIDE_ATK[ms-1].name}${kt}`:`撃ち出す${kt}`;if(b.textContent===bt)return;b.textContent=bt;
   b.title=ms?`ストック${ms}つで「${TIDE_ATK[ms-1].name}」（クラゲ${tideSend(TIDE_ATK[ms-1],ms-1).length}匹）を相手へ`:'潮のゲージが満タンになると撃ち出せる'}
-function vsHud(){tideHud();$('rvLv').textContent=ONLINE?netOpName():CPU_NAME[cpuLv];$('tideRow').hidden=!VS}
+function vsHud(){tideHud();$('rvLv').textContent=ONLINE?netOpName():CPU_NAME[cpuLv];$('tideRow').hidden=!VS&&!(calmOn()&&PHONE());$('calmBar').hidden=!calmOn();$('tideRow').classList.toggle('calm',!VS);calmPos()}
+// 縦のゲージの上端を、ホールドの欄の下（左の欄のすき間 10px の真ん中）に合わせる
+function calmPos(){const h=$('hold').closest('.panel');$('calmBar').style.top=(h.offsetTop+h.offsetHeight+5)+'px'}
 function setPlay(p,init){if(!PLAY_NAME[p])p='endless';if(ONLINE&&p!=='online')netLeave();PLAY=p;VS=p!=='endless';ONLINE=p==='online';try{localStorage.setItem('seaglass-play',p)}catch(e){}
   for(const b of document.querySelectorAll('#playSel [data-p]'))b.setAttribute('aria-pressed',b.dataset.p===p);
   $('rival').hidden=!VS;$('rank').hidden=VS;$('bestP').hidden=VS;$('pauseB').hidden=ONLINE;$('giveB').hidden=!ONLINE;$('rvNet').hidden=true;document.querySelector('.housing').classList.toggle('vs',VS);
@@ -2011,6 +2038,27 @@ for(const a of TIDE_ATK)a.flood=300+a.send.length*a.gap+TIDE_SWAY_MS;// 送り�
 const TIDE_TIME=Math.max(...TIDE_ATK.map(a=>a.flood));// ゲージの棒の長さの基準
 const other=()=>who===P[0]?P[1]:P[0];
 function tideMul(){for(const[n,m]of TIDE_STREAK)if(streak>=n)return m;return 1}
+// ----- 潮を落ち着かせる（エンドレスのモードで calmTide のもの。2026-12-11 RlKu。イージー → 同日ノーマル・マスターにも）-----
+// 魚を撃つと潮のゲージがたまる（たまり方は対戦と同じ：小魚1・魚の群れ1匹0.5、連続ボーナスあり、TIDE_MAX で満タン）。クラゲではたまらない。
+// 潮のキー（初期 Space）か盤面の下のボタンを押している間だけゲージを使い、そのあいだ、ガラス片が自然に落ちる速さとクラゲ（動き・出る時計）がモードの calmSlow 倍になる。
+// 小魚1匹（ゲージ1）で CALM_PER ミリ秒ゆっくりにできる。ゲージの最大は CALM_MAX（2026-12-11 RlKu：たまる量はそのまま、最大を4秒→16秒＝小魚20匹分に）。落とすキーで落とす速さ・ロックまでの時間・魚は変えない
+const CALM_PER=800;
+// モードごとの値（MODES）：calmSlow＝遅さの倍率、calmSec＝ゲージの最大（秒）、calmJelly＝クラゲでたまる量（なければ CALM_JELLY）、calmPts＝ゆっくりの間に消した列の点の倍率
+// 2026-12-11 RlKu：ノーマル・マスターにも。イージー0.5倍・16秒、ノーマル0.6倍・12秒、マスター0.7倍・10秒・クラゲ0.1。点はどれも0.8倍（同日あと：最大 15→12秒・12→10秒、イージーも点0.8倍）。さらに深い海の敵は遅くしない。泳いでくる魚（的）も遅くする（出る間隔は変えない）
+const calmMax=()=>(MODES[mode].calmSec||16)*1000/CALM_PER,calmPts=()=>calmNow&&MODES[mode].calmPts||1;
+
+// 同日あと RlKu「クラゲや効果のある魚を倒しても多少たまるように。クラゲ0.2・ほかの魚0.8・ふつうの魚1.0」（ミニのクラゲも0.2。連続ボーナスの倍率はどれにもかかる）
+const CALM_JELLY=.2,CALM_OTHER=.8;
+const calmOn=()=>!VS&&!!MODES[mode].calmTide;
+let calmNow=false;// 今ゆっくりになっているか（絵と表示用）
+function addCalm(v){const M=calmMax(),was=tide>=M;tide=Math.min(M,tide+v);if(!was&&tide>=M)say('潮のゲージ 満タン',PHONE()?'下の「ゆっくり」を押す間ゆっくり':`${keyName(binds.tide[0]||binds.tide[1])} を押す間ゆっくり`);calmHud()}
+function calmStep(dt,human){if(!human||!calmOn()){calmNow=false;return 1}
+  calmNow=keys.tide&&tide>0&&state==='play';if(!calmNow)return 1;
+  tide=Math.max(0,tide-dt/CALM_PER);return MODES[mode].calmSlow||.5}
+// ボタンの字はスマホでは短く（ゲージがつぶれないように）
+function calmHud(){if(!calmOn())return;const cb=$('calmBar');$('calmFill').style.height=Math.min(100,tide/calmMax()*100)+'%';cb.classList.toggle('full',tide>=calmMax());cb.classList.toggle('on',calmNow);$('stkMe').hidden=true;
+  const b=$('fireB'),k=keyName(binds.tide[0]||binds.tide[1]),kt=k==='なし'?'':' '+k,bt=calmNow?'ゆっくり中':PHONE()?'ゆっくり':`押してゆっくり${kt}`;b.disabled=tide<=0&&!calmNow;b.classList.toggle('on',calmNow);
+  if(b.textContent!==bt)b.textContent=bt;b.title='押している間、潮のゲージを使って、ガラス片とクラゲがゆっくりになる（ゲージは魚を撃つとたまる）'}
 function addTide(v){if(who&&who.cpu)v*=cpuL().tide;tide+=v;
   while(tide>=TIDE_MAX&&stock<TIDE_STOCK){tide-=TIDE_MAX;stock++;if(!quiet())say(`潮のストック ${stock}/${TIDE_STOCK}`,'「潮を撃ち出す」で相手へ')}
   if(stock>=TIDE_STOCK)tide=Math.min(tide,TIDE_MAX);tideHud()}
