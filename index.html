@@ -1049,10 +1049,24 @@ async function clFlush(){if(!CL.user||CL.flushing)return;CL.flushing=true;const 
   if(sent){renderRank(-1);if(optOpen){renderHist();clMine()}}}
 addEventListener('online',()=>clFlush());
 // みんなのランキング：モードごとに上位 CL_TOPN 件。開くたびに読むが、CL_TTL（3分）以内なら読み直さない
+// 2026-12-11 RlKu「上位を同じ名前が埋めていて、やる気を失う原因になる」：表示するときに、
+//   ・同じアカウントの同じ名前は最高点の1件だけ（ちがうアカウントなら、同じ名前でも別の人として分ける）
+//   ・1つのアカウントからは、最高点の高い名前 CL_NAMES 個まで（それより下の名前は出さない）
+//   保存されている記録は消さない（見せ方だけ）。まとめると件数が減るので、CL_PAGE 件ずつ最大 CL_PAGES 回まで読み足す。
+//   「この端末」のランキングは今まで通り（RlKu 選択）
+const CL_NAMES=2,CL_PAGE=100,CL_PAGES=5;
 async function clTop(m,force){if(!CL.can)return;const G=CL.top[m];if(!force&&G&&(G.busy||G.list&&Date.now()-G.at<CL_TTL||G.err&&Date.now()-G.at<15000))return;
   CL.top[m]={...(G||{}),busy:true};const F=CL.F;
-  try{const r=await F.getDocs(F.query(F.collection(CL.db,'ranks',m,'e'),F.orderBy('score','desc'),F.limit(CL_TOPN)));
-    CL.top[m]={at:Date.now(),list:r.docs.map(d=>({id:d.id,...d.data()}))}}
+  try{const list=[],seen=new Set(),per={};let after=null;
+    for(let pg=0;pg<CL_PAGES&&list.length<CL_TOPN;pg++){
+      const q=[F.collection(CL.db,'ranks',m,'e'),F.orderBy('score','desc')];if(after)q.push(F.startAfter(after));q.push(F.limit(CL_PAGE));
+      const r=await F.getDocs(F.query(...q));
+      for(const d of r.docs){const e={id:d.id,...d.data()},k=e.uid+'\n'+String(e.name||'').trim();
+        if(seen.has(k))continue;// 同じアカウントの同じ名前は、いちばん高い1件だけ（点の高い順に読むので、最初に来たもの）
+        if((per[e.uid]||0)>=CL_NAMES)continue;// 1つのアカウントからは CL_NAMES 個の名前まで
+        seen.add(k);per[e.uid]=(per[e.uid]||0)+1;list.push(e);if(list.length>=CL_TOPN)break}
+      if(r.docs.length<CL_PAGE)break;after=r.docs[r.docs.length-1]}
+    CL.top[m]={at:Date.now(),list}}
   catch(e){CL.top[m]={at:Date.now(),list:G&&G.list||null,err:true}}
   if(m===mode)renderRank(-1);if(optOpen&&(histMode||mode)===m)renderHist()}
 // 自分のベストと最近の記録（アカウントのタブ）
@@ -1841,6 +1855,11 @@ for(const b of $('histModes').querySelectorAll('button'))b.addEventListener('cli
 for(const b of document.querySelectorAll('.rkSw button'))b.addEventListener('click',()=>{if(rkSrc!==b.dataset.s)selSnd('mv');rkSrc=b.dataset.s;try{localStorage.setItem('seaglass-rksrc',rkSrc)}catch(e){}renderRank(-1);if(optOpen)renderHist()});
 /* 変更内容（パッチノート）：新しい更新を上に足す。id は足すたびに新しいものにする（NEW の印はこれで決まる） */
 const NOTES=[
+  {id:'2026-12-11-rank',date:'2026年12月11日',title:'みんなのランキングの見せ方を変更',items:[
+    '同じアカウントの同じ名前は、いちばん高い記録だけを出すようにしました。',
+    '1つのアカウントから載るのは、最高点の高い2つの名前までです。',
+    'ちがうアカウントなら、同じ名前でも別々に載ります。',
+    '記録は消していません。「この端末」のランキングは今までどおりです。']},
   {id:'2026-12-10-abyss',date:'2026年12月10日',title:'ノーマル・マスター：80000点から「さらに深い海」',items:[
     '80000点を超えると「さらに深い海」に入り、背景がもっと暗くなります。',
     'チョウチンアンコウ：ゆっくり横切ります。いる間は盤面の上のほうが暗くなり、提灯のまわりだけ明るく見えます。当てると明るさが戻ります。',
