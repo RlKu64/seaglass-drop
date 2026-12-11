@@ -816,7 +816,7 @@ function take(){while(queue.length<6){if(!bag.length)bag=newBag();queue.push(bag
 function make(t){const m=SH[t].map(r=>r.slice());return{t,m,r:0,x:Math.floor((COLS-m.length)/2),y:1}}
 function fits(m,x,y){for(let i=0;i<m.length;i++)for(let j=0;j<m.length;j++)if(m[i][j]){const gx=x+j,gy=y+i;if(gx<0||gx>=COLS||gy>=ROWS||(gy>=0&&grid[gy][gx]))return false}return true}
 function spawn(t){cur=make(t||take());dropAcc=0;lockT=0;lockMoves=0;if(!fits(cur.m,cur.x,cur.y))over();else{cur.y++;if(!fits(cur.m,cur.x,cur.y))cur.y--}}
-function reset1(){$('pmore').hidden=true;grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;calmAt=0;abyss=false;abyssT=0;darkK=0;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
+function reset1(){$('pmore').hidden=true;unhold();grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];queue=[];held=null;canHold=true;score=0;lines=0;level=1;clearing=null;rush=0;combo=-1;comboT=0;b2b=false;streak=0;rain=null;giftI=0;warns=[];deep=false;calmAt=0;abyss=false;abyssT=0;darkK=0;placed=0;gapCol=Math.random()*COLS|0;gapN=0;quitAsk=false;testNoAuto=false;$('quitNo').hidden=true;ammo=MODES[mode].ammo0;jellies=[];fishes=[];fishT=0;stock=0;sendQ=[];fx=[];jellyT=0;shake=0;nextJ=rollJ();spawn();hud();state='play';warmPlace();$('ov').hidden=true;last=performance.now()}
 // テストモード：URLの最後に ?test（前の ?check でもよい）を付けて開いたときだけ。左上の「テスト」で条件を入れて、その状況を作る。ベストとランキングに記録しない
 const CHECK=/(^|[?&#])(check|test)/.test(location.search+location.hash);let testNoAuto=false;
 function speed(){const M=MODES[mode],lv=Math.min(effLv(),M.lvCap||Infinity);const sp0=Math.pow(.8-(lv-1)*.007,lv-1)*1000*(deep&&M.deepSlow?M.deepSlow:M.slow);const s0=M.fallCap&&!VS?Math.min(sp0,M.fallCap):sp0;return s0*(rain?MODES[mode].rainSlow:1)}// ミニ紫クラゲが降っている間は少しゆっくり
@@ -1155,7 +1155,7 @@ function askQuit(){if(state==='play')pause();if(state!=='pause')return;quitAsk=t
   $('ovT').textContent='終了しますか？';$('ovP').textContent=`ここまでのスコア ${score.toLocaleString()} 点でゲームを終わります。ランキングにも載ります`;$('ovB').textContent='終了する';
   $('quitNo').hidden=false;$('ovB').focus()}
 function cancelQuit(){quitAsk=false;$('quitNo').hidden=true;state='play';pause()}
-function pause(){if(ONLINE){if(state==='play')say('オンライン対戦は一時停止できません','やめるときは右の「降参」');return}quitAsk=false;$('quitNo').hidden=true;if(state==='play'){state='pause';$('pmore').hidden=false;$('ovT').textContent='一時停止中';$('ovP').textContent=`${keyName(binds.pause[0]||binds.pause[1])==='なし'?'':keyName(binds.pause[0]||binds.pause[1])+' キーか'}ボタンで再開`;$('ovB').textContent='つづける';$('toTitle').hidden=$('toPrep').hidden=true;
+function pause(){if(ONLINE){if(state==='play')say('オンライン対戦は一時停止できません','やめるときは右の「降参」');return}quitAsk=false;$('quitNo').hidden=true;if(state==='play'){state='pause';unhold();$('pmore').hidden=false;$('ovT').textContent='一時停止中';$('ovP').textContent=`${keyName(binds.pause[0]||binds.pause[1])==='なし'?'':keyName(binds.pause[0]||binds.pause[1])+' キーか'}ボタンで再開`;$('ovB').textContent='つづける';$('toTitle').hidden=$('toPrep').hidden=true;
     $('pInfo').innerHTML=`モード <b>${MODES[mode].name}</b>`+(VS?`<span class="sep">・</span>勝ち <b>${wins[0]} - ${wins[1]}</b>`:'');$('pInfo').title=VS?`あなた ${wins[0]} - ${wins[1]} 相手（${CPU_NAME[cpuLv]}）`:'';$('entry').hidden=true;$('ovB').hidden=false;renderRank(-1);$('ov').hidden=false}else if(state==='pause'){state='play';$('ov').hidden=true;last=performance.now()}}
 const GAP_RUN=4;let gapCol=0,gapN=0;// イージー（gapFix）のピンクのおじゃま列：穴は GAP_RUN 列ずつ同じ列、そのあとは別の列へ
 function pinkGap(){if(gapN>=GAP_RUN){gapN=0;gapCol=(gapCol+1+(Math.random()*(COLS-1)|0))%COLS}gapN++;return gapCol}
@@ -1718,8 +1718,12 @@ addEventListener('keydown',e=>{
   if((e.code==='Enter'||e.code==='Space')&&pending){e.preventDefault();$('nameI').focus();return}
   if((e.code==='Enter'||e.code==='Space')&&state!=='play'&&state!=='pause'){e.preventDefault();if(!e.repeat&&!$('ov').hidden&&!$('ovB').hidden&&!$('ovB').disabled)$('ovB').click();return}
   const a=map[e.code];if(!a)return;e.preventDefault();if(e.repeat)return;press(a)});
-addEventListener('keyup',e=>{if(e.target===$('nameI')||optOpen||testOpen)return;const a=map[e.code];if(a)release(a)});
-addEventListener('blur',()=>{keys.left=keys.right=keys.down=false;dasDir=0;if(state==='play'&&!ONLINE)pause()});
+// 2026-12-11 デバッグの報告「イージーで勝手にガラス片が右端まで寄せられる」：移動キーを押したままオプション・テスト・名前の欄に移って離すと、
+// 離したことが伝わらず、押しっぱなしの移動が続いていた（左を押しても戻り、次のゲームにも残る）。移動・下は、どこで離しても離したことにする。
+// 一時停止・ゲームの始まりでも、押しっぱなしを消す（unhold）
+function unhold(){keys.left=keys.right=keys.down=false;dasDir=0;dasT=0;arrT=0}
+addEventListener('keyup',e=>{const a=map[e.code];if(a==='left'||a==='right'||a==='down'){release(a);return}if(e.target===$('nameI')||optOpen||testOpen)return;if(a)release(a)});
+addEventListener('blur',()=>{unhold();if(state==='play'&&!ONLINE)pause()});
 // ===================== スマホ版だけ（ここから） =====================
 // スマホ（指で操作する端末か、幅700px以下）のときだけ使うもの。CSS の「スマホ版だけ」と、メモ「シーグラス・ドロップ_スマホ版」も合わせて見る。
 // ・下の操作ボタン（押す・離す）と、ボタンを好きな場所に置く設定（2026-12-10 RlKu「キー配置の代わりにボタンの位置をスライドして固定」）
@@ -1909,7 +1913,7 @@ function loadP(p){({grid,cur,bag,queue,held,canHold,score,lines,level,dropAcc,lo
 const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // 新しいゲーム：ソロはそのまま。対戦は次の勝負（勝負がついていたら、0-0から）
 function reset(){$('clMsg').hidden=true;if(ONLINE)return;if(VS){vsStart();vsCount();return}who=null;rng=Math.random;garb=0;reset1()}
-function vsStart(){if(matchDone){wins=[0,0];roundN=0;matchDone=false}roundN++;roundT=0;tide=0;flood=0;stock=0;sendQ=[];const seed=Math.random()*4294967296>>>0;
+function vsStart(){unhold();if(matchDone){wins=[0,0];roundN=0;matchDone=false}roundN++;roundT=0;tide=0;flood=0;stock=0;sendQ=[];const seed=Math.random()*4294967296>>>0;
   P[1]={cpu:true,ai:{}};who=P[1];rng=seeded(seed);garb=0;bubbles=mkBubbles();reset1();saveP(P[1]);
   P[0]={};who=P[0];rng=seeded(seed);garb=0;bubbles=mkBubbles();reset1();saveP(P[0]);vsHud()}
 // ソロ対戦も、はじめる前に3秒数える（2026-12-04 RlKu）。オンライン対戦と同じ形：盤面の中に 3・2・1、終わったらはじめるの音と「N本目 スタート！」
