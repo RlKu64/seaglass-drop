@@ -170,12 +170,14 @@ body:has(.title:not([hidden])) .gear{background:rgba(4,52,62,.4);border-color:rg
 .entry input:focus{outline:3px solid #fff;outline-offset:1px}
 .entry button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--deep);font-weight:800}
 .rank{width:100%;max-width:240px;font-size:13px}
+/* 盤面の上に出るランキングは、盤面いっぱいまで（左右の余白は overlay の分だけ。2026-12-11 RlKu） */
+.overlay .rank{max-width:none}
 .rank h3{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:700}
 .rank ol{margin:0;padding:0;list-style:none}
 .rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:6px;padding:2px 6px;border-radius:6px;text-align:left}
 .rank li>span:nth-child(2){display:flex;align-items:baseline;min-width:0;overflow:hidden;white-space:nowrap}
 /* タイトルの画面の中では small に text-wrap:balance（折り返す）が効くので、名前とアカウントにも1行の決まりをはっきり付ける */
-.rank li .nm{font-style:normal;flex:0 1 auto;min-width:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank li .old{flex:none;align-self:center}.rank li .ac{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank li .nm{font-style:normal;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank li .old{flex:none;align-self:center}/* 名前を優先：名前は縮まず（欄より長いときだけ「…」）、アカウント名は残りの幅だけ（2026-12-11 RlKu） */.rank li .ac{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank li.open>span:nth-child(2){display:block;white-space:normal}.rank li.open .old{vertical-align:1px}.rank li.open .nm,.rank li.open .ac{overflow:visible;word-break:break-all;min-width:0;white-space:normal}.rank li.open{background:rgba(255,255,255,.08)}.rank li.me.open{background:rgba(255,138,115,.3)}
 .rank li>span:last-child{font-variant-numeric:tabular-nums;text-align:right}
 .rank li.me{background:rgba(255,138,115,.3);font-weight:800}
@@ -301,7 +303,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .prBox{display:flex;flex-direction:column;align-items:center;gap:8px}.prBox[hidden]{display:none}
 .prep .modes{flex-wrap:nowrap}.prep .modes button{padding:6px 18px}.prep .modes button:disabled{cursor:default}
 .prep #modeP{font-size:14px}.prep .modeMore{font-size:13px}
-.prep .rank{width:min(320px,86vw)}.prep .rank h3{margin:0 0 4px;font-size:14px;color:var(--mute);text-align:center}
+.prep .rank{width:min(320px,90vw);max-width:none}.prep .rank h3{margin:0 0 4px;font-size:14px;color:var(--mute);text-align:center}
 .prep .go[hidden],.net [hidden]{display:none}
 .net{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(380px,90vw)}.net[hidden]{display:none}
 .netName{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
