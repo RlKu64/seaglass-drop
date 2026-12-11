@@ -173,8 +173,11 @@ body:has(.title:not([hidden])) .gear{background:rgba(4,52,62,.4);border-color:rg
 .rank h3{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:700}
 .rank ol{margin:0;padding:0;list-style:none}
 .rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:6px;padding:2px 6px;border-radius:6px;text-align:left}
-.rank li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank li span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.rank li>span:nth-child(2){display:flex;align-items:baseline;min-width:0;overflow:hidden;white-space:nowrap}
+/* タイトルの画面の中では small に text-wrap:balance（折り返す）が効くので、名前とアカウントにも1行の決まりをはっきり付ける */
+.rank li .nm{font-style:normal;flex:0 1 auto;min-width:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank li .old{flex:none;align-self:center}.rank li .ac{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank li.open>span:nth-child(2){display:block;white-space:normal}.rank li.open .old{vertical-align:1px}.rank li.open .nm,.rank li.open .ac{overflow:visible;word-break:break-all;min-width:0;white-space:normal}.rank li.open{background:rgba(255,255,255,.08)}.rank li.me.open{background:rgba(255,138,115,.3)}
+.rank li>span:last-child{font-variant-numeric:tabular-nums;text-align:right}
 .rank li.me{background:rgba(255,138,115,.3);font-weight:800}
 .rank .none{color:var(--mute)}
 .rank li.none{display:block;text-align:center}
@@ -1104,10 +1107,15 @@ async function acctGo(make){const id=$('acId').value.trim().toLowerCase(),pw=$('
   catch(e){msg(AUTH_ERR[e&&e.code]||`うまくいきませんでした（${e&&e.code||e}）`)}}
 function qualifies(m,sc){const a=loadRank(m);return sc>0&&(sc>HIST_MIN||a.length<RANKN||sc>a[RANKN-1].score)}
 function rankRow(r,i,me){const li=document.createElement('li');if(i===me)li.className='me';
-  for(const t of[(i+1)+'.',String(r.name||'名無し'),Number(r.score).toLocaleString()]){const sp=document.createElement('span');sp.textContent=t;li.append(sp)}
+  for(const t of[(i+1)+'.','',Number(r.score).toLocaleString()]){const sp=document.createElement('span');sp.textContent=t;li.append(sp)}
+  // 名前の欄：［旧］名前 @アカウント を1行に並べる（2026-12-11 RlKu「名前は改行しない。見切れた文字はクリックで見られるように」）
+  const nm=document.createElement('em');nm.className='nm';nm.textContent=String(r.name||'名無し');li.children[1].append(nm);
   // ゆっくり（潮を落ち着かせる）を足す前の記録には、名前の前に印（2026-12-11 RlKu）
   const at=+(r.played||r.date||0);if(at&&at<CALM_SINCE){const o=document.createElement('i');o.className='old';o.textContent='旧';o.title='ゆっくり（潮を落ち着かせる）を足す前の記録';li.children[1].prepend(o)}
   if(r.acct&&r.acct!==r.name){const a=document.createElement('small');a.className='ac';a.textContent='@'+r.acct;li.children[1].append(a);li.children[1].title=`${r.name}（アカウント ${r.acct}）`}
+  // 見切れているときだけ、クリック（タップ）で全部を折り返して見せる。もう一度で戻す
+  li.addEventListener('click',e=>{const n=li.children[1],cut=[...n.children].some(c=>c.scrollWidth>c.clientWidth+1)||n.scrollWidth>n.clientWidth+1;
+    if(!cut&&!li.classList.contains('open'))return;e.stopPropagation();li.classList.toggle('open')});
   return li}
 // 2026-12-04 RlKu：ネットにつながっているときは、みんな（ログインした人）のエンドレスの記録でランキングを作る。「この端末」で今までのランキングも見られる
 function noneLi(t){const li=document.createElement('li');li.className='none';li.textContent=t;return li}
