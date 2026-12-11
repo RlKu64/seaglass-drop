@@ -1344,9 +1344,9 @@ const TARGETS={
   fish:{name:'小魚',w:6,move:'swim',spd:2.4,lv:.12,r:.32,hit:.55,tide:1,ammo:0,cpu:1,col:'#ffc95e',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#ffc95e','#f2a93b'),
     note:'盤面を横切って泳ぎます。対戦では潮のゲージがクラゲ1匹分たまります。エンドレスでは、ゆっくりにできる潮のゲージが0.8秒分たまります。'},
   // お助けの魚（2026-12-04 RlKu：金の小魚をトビウオに置きかえ、サヨリを足す。潮はためない）。help＝当てたときの自分の盤面へのお助け（cut：下の2段を消す／bar：次を棒のガラス片に）、hop＝跳ねる高さ
-  tobiuo:{name:'トビウオ',w:1,move:'swim',spd:4.4,lv:.15,r:.27,hit:.5,tide:0,ammo:0,help:'cut',hop:.7,cpu:.6,col:'#bfe6ff',draw:(c,X,Y,r,o)=>drawTobiuo(c,X,Y,r,o.dir,o.t),
+  tobiuo:{name:'トビウオ',w:1,move:'swim',spd:4.4,lv:.15,r:.27,hit:.5,tide:0,ammo:0,help:'cut',hop:.7,calmFree:true,cpu:.6,col:'#bfe6ff',draw:(c,X,Y,r,o)=>drawTobiuo(c,X,Y,r,o.dir,o.t),
     note:'ときどき出る、跳ねながら速く横切る魚。当てると、下の2段が消えて、2列消した分の点が入ります（おじゃま列があれば、おじゃま列から）。'},
-  sayori:{name:'サヨリ',w:1,move:'swim',spd:4.6,lv:.15,r:.32,hit:.5,tide:0,ammo:0,help:'bar',cpu:.6,col:'#e6f0f5',draw:(c,X,Y,r,o)=>drawSayori(c,X,Y,r,o.dir,o.t),
+  sayori:{name:'サヨリ',w:1,move:'swim',spd:4.6,lv:.15,r:.32,hit:.5,tide:0,ammo:0,help:'bar',calmFree:true,cpu:.6,col:'#e6f0f5',draw:(c,X,Y,r,o)=>drawSayori(c,X,Y,r,o.dir,o.t),
     note:'ときどき出る、細長くて速い魚。当てると、次のガラス片の前に棒のガラス片が1つ入ります。'},
   school:{name:'魚の群れ',w:1.5,move:'swim',spd:2,lv:.1,r:.23,hit:.45,tide:.5,ammo:0,group:4,cpu:1,col:'#9fdcff',draw:(c,X,Y,r,o)=>drawFish(c,X,Y,r,o.dir,o.t,'#9fdcff','#5aa8d8'),
     note:'小さな魚が4匹並んで泳ぎます。1匹ごとに潮が半分たまり、続けて当てると連続ボーナスが伸びます。'},
@@ -1440,7 +1440,7 @@ function spawnTgt(kind){kind=kind||pickTgt();const T=TARGETS[kind],spd=T.spd+lev
 // cs＝潮が落ち着いている間の遅さ。泳いでくる魚（的）は遅くし、さらに深い海の敵（abyss）と出る間隔は変えない（2026-12-11 RlKu）
 function updTgt(dt,cs=1){if(testNoAuto&&!fishes.length)return;
   if(!testNoAuto){if(!fishT)fishT=tgtGap();fishT-=dt;if(fishT<=0){fishT=tgtGap();spawnTgt()}}
-  for(const f of fishes){const fd=TARGETS[f.kind].abyss?dt:dt*cs;f.t+=fd/1000;if(TARGETS[f.kind].move==='moray')continue;
+  for(const f of fishes){const fd=TARGETS[f.kind].abyss||TARGETS[f.kind].calmFree?dt:dt*cs;// calmFree（トビウオ・サヨリ）もゆっくりにしないf.t+=fd/1000;if(TARGETS[f.kind].move==='moray')continue;
     if(TARGETS[f.kind].move==='rise'){f.y-=f.spd*fd/1000;f.x=Math.min(COLS-.4,Math.max(.4,f.x0+.35*Math.sin(f.t*2+f.ph)));if(f.y<-1)f.gone=true}
     else{const H=TARGETS[f.kind].hop;f.x+=f.dir*f.spd*fd/1000;f.y=H?f.y0-H*Math.abs(Math.sin(f.t*3.2+f.ph)):f.y0+.3*Math.sin(f.t*2.6+f.ph);if(f.dir>0?f.x>COLS+1:f.x<-1)f.gone=true}}
   updAbyss(dt);fishes=fishes.filter(f=>!f.gone)}
@@ -1450,7 +1450,7 @@ function hitTgt(f,x,y){const T=TARGETS[f.kind];
   f.gone=true;fishes=fishes.filter(g=>!g.gone);streak++;const p=SHOT_PTS*streak;score+=p;
   if(T.ammo&&ammo<MAXA){ammo=Math.min(MAXA,ammo+T.ammo);fx.push({k:'m',x:f.x,y:f.y+.6,t:0,life:.8,txt:`+${T.ammo}発`})}
   fx.push({k:'h',x,y,t:0,life:.3});burst(f.x,f.y,T.col,12);fx.push({k:'s',x:f.x,y:f.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p});miniSnd(streak);
-  if(VS&&T.tide)addTide(T.tide*tideMul());else if(calmOn())addCalm((T.tide||CALM_OTHER)*tideMul());// 潮を落ち着かせる：小魚1・群れ1匹0.5・ほかの的（トビウオ・サヨリ・泡など）CALM_OTHER
+  if(VS&&T.tide)addTide(T.tide*tideMul());else if(calmOn())addCalm((T.tide||CALM_OTHER)*tideMul()*(calmNow?CALM_DUR_FISH:1));// 潮を落ち着かせる：小魚1・群れ1匹0.5・ほかの的（トビウオ・サヨリ・泡など）CALM_OTHER
   if(T.help==='cut')cutRows(TOBI_ROWS);else if(T.help==='bar')giveBar()}
 // トビウオのお助け：下の段を n 段消す（2026-12-04 RlKu：1段→2段）。1段ずつ、おじゃま列（灰色のマス）のある段があればそのうち一番下、なければいちばん下を消す。消える途中の段は選ばない。
 // 点は消した段の数の列消しと同じ（LINE_PTS[n]×レベル。2026-12-04 RlKu「消えた列はスコアに足されていい」）。「ライン」の数には入れない
@@ -1503,9 +1503,9 @@ function shoot(px,py){
   ammo-=onB?BLOCK_COST:1;
   if(hit){fx.push({k:'h',x,y,t:0,life:.3});
     if(--hit.hp<=0&&hit.kind==='mini'){hit.dead=true;jellies=jellies.filter(j=>!j.dead);const k=rain?++rain.killed:1,p=MINI_J_PTS*k;score+=p;
-      ammo=Math.min(MAXA,ammo+(MODES[mode].refund?1:0)+(MODES[mode].soft?MINI_EASY_AMMO:0));burst(hit.x,hit.y,JCOL.mini,10);fx.push({k:'s',x:hit.x,y:hit.y-.4,t:0,life:.7,txt:'+'+p});miniSnd(k);if(VS)addTide(TIDE_MINI);else if(calmOn())addCalm((MODES[mode].calmJelly??CALM_JELLY)*tideMul());
+      ammo=Math.min(MAXA,ammo+(MODES[mode].refund?1:0)+(MODES[mode].soft?MINI_EASY_AMMO:0));burst(hit.x,hit.y,JCOL.mini,10);fx.push({k:'s',x:hit.x,y:hit.y-.4,t:0,life:.7,txt:'+'+p});miniSnd(k);if(VS)addTide(TIDE_MINI);else if(calmOn()&&!calmNow)addCalm((MODES[mode].calmJelly??CALM_JELLY)*tideMul());
       if(rain&&rain.killed===rain.n){if(!quiet())setTimeout(fanfareSnd,260);say('ミニクラゲ 全部阻止！')}}
-    else if(hit.hp<=0){hit.dead=true;jellies=jellies.filter(j=>!j.dead);streak++;const p=SHOT_PTS*streak;score+=p;if(MODES[mode].refund)ammo=Math.min(MAXA,ammo+1);burst(hit.x,hit.y,JCOL[hit.kind]||JCOL.pink,18);miniSnd(streak);if(VS)addTide((hit.sent?TIDE_BACK:1)*tideMul());else if(calmOn())addCalm((MODES[mode].calmJelly??CALM_JELLY)*tideMul());fx.push({k:'s',x:hit.x,y:hit.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p})}
+    else if(hit.hp<=0){hit.dead=true;jellies=jellies.filter(j=>!j.dead);streak++;const p=SHOT_PTS*streak;score+=p;if(MODES[mode].refund)ammo=Math.min(MAXA,ammo+1);burst(hit.x,hit.y,JCOL[hit.kind]||JCOL.pink,18);miniSnd(streak);if(VS)addTide((hit.sent?TIDE_BACK:1)*tideMul());else if(calmOn()&&!calmNow)addCalm((MODES[mode].calmJelly??CALM_JELLY)*tideMul());fx.push({k:'s',x:hit.x,y:hit.y-.5,t:0,life:.8,txt:streak>1?`+${p} ×${streak}`:'+'+p})}
     hud();return}
   if(onB){burst(gx+.5,gy-HID+.5,COL[grid[gy][gx]],10);grid[gy][gx]=null;fx.push({k:'h',x,y,t:0,life:.3});fx.push({k:'m',x:gx+.5,y:gy-HID-.3,t:0,life:.7,txt:`-${BLOCK_COST}発`})}
   else{fx.push({k:'m',x,y,t:0,life:.35});streak=0}
@@ -1891,6 +1891,10 @@ for(const b of $('histModes').querySelectorAll('button'))b.addEventListener('cli
 for(const b of document.querySelectorAll('.rkSw button'))b.addEventListener('click',()=>{if(rkSrc!==b.dataset.s)selSnd('mv');rkSrc=b.dataset.s;try{localStorage.setItem('seaglass-rksrc',rkSrc)}catch(e){}renderRank(-1);if(optOpen)renderHist()});
 /* 変更内容（パッチノート）：新しい更新を上に足す。id は足すたびに新しいものにする（NEW の印はこれで決まる） */
 const NOTES=[
+  {id:'2026-12-11-calmtune',date:'2026年12月11日',title:'エンドレス：ゆっくりを少し弱く',items:[
+    'ゆっくりの間に魚を撃つと、潮のゲージは半分しかたまりません。',
+    'ゆっくりの間にクラゲを倒しても、潮のゲージはたまりません（点数はそのまま入ります）。',
+    'トビウオとサヨリは、ゆっくりの間も速さが変わりません。']},
   {id:'2026-12-11-calmpress',date:'2026年12月11日',title:'エンドレス：ゆっくりの押し方を選べるように',items:[
     'オプションの「キー設定」（スマホは「ボタン配置」）で、ゆっくりの押し方を「長押し」か「切り替え」から選べます。',
     '長押し：押している間だけゆっくりになります。切り替え：1回押すとゆっくりになり、もう一度押すと止まります。',
@@ -2070,6 +2074,8 @@ const calmMax=()=>(MODES[mode].calmSec||16)*1000/CALM_PER,calmPts=()=>calmNow&&M
 
 // 同日あと RlKu「クラゲや効果のある魚を倒しても多少たまるように。クラゲ0.2・ほかの魚0.8・ふつうの魚1.0」（ミニのクラゲも0.2。連続ボーナスの倍率はどれにもかかる）
 const CALM_JELLY=.2,CALM_OTHER=.8;
+// 同日あと RlKu「スローが強すぎる」：ゆっくりの間は、魚（的）でたまる量が CALM_DUR_FISH 倍、クラゲではたまらない。トビウオ・サヨリ（calmFree）はゆっくりにならない
+const CALM_DUR_FISH=.5;
 const calmOn=()=>!VS&&!!MODES[mode].calmTide;
 let calmNow=false;// 今ゆっくりになっているか（絵と表示用）
 // 押し方（2026-12-11 RlKu）：キー設定（スマホはボタン配置）で、どちらか1つを選ぶ。この端末に保存（seaglass-calm-press）。対戦には関係ない
