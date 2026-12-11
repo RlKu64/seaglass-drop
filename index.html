@@ -241,6 +241,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .kbMsg{min-height:1.4em;margin:6px 0 0;color:var(--coral);font-size:13px}
 .kbTools button,.kbFav button{min-height:40px;padding:0 12px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:13px}
 .kbH{margin:16px 0 6px;font-size:14px;color:var(--mute)}
+/* ゆっくりの押し方（2026-12-11 RlKu）：キー設定とボタン配置の両方に出す */
+.calmSel{display:flex;gap:6px}.calmSel button{min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:13px;font-weight:700;color:var(--mute)}.calmSel button[aria-pressed=true]{background:var(--ink);color:var(--deep)}.calmNote{margin-top:6px}
 .kbFav{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .kbFav li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
 .kbFav b{display:block;font-size:14px}
@@ -281,7 +283,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .calmBar i{display:block;width:100%;height:0;border-radius:999px;background:linear-gradient(0deg,#3fa9d8,#6fd0ff)}
 .calmBar.full i{background:linear-gradient(0deg,#6fd0ff,#d9f6ff);box-shadow:0 0 8px #6fd0ff}.calmBar.on{box-shadow:0 0 0 2px rgba(111,208,255,.6)}
 .tideRow{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px}.tideRow[hidden]{display:none}
-.tideRow.calm .tl,.tideRow.calm .tbar{display:none}.tideRow.calm{justify-content:flex-end}
 .tideRow .tl{font-size:13px;color:#6fd0ff;font-weight:700}.tideRow .tbar{flex:1}
 .stk{color:#6fd0ff;letter-spacing:1px;font-size:13px;white-space:nowrap}
 .fire{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;background:#6fd0ff;color:#03222a;white-space:nowrap}.fire:disabled{background:rgba(255,255,255,.1);color:var(--mute)}.fire.on{background:#bff0ff;box-shadow:0 0 0 2px #6fd0ff}.fire{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -362,6 +363,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
 .pad button{min-height:56px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:22px;font-weight:800;touch-action:none}
 .pad button:active{background:rgba(255,255,255,.22)}
 .pad .wide{grid-column:span 2;font-size:16px}
+/* ゆっくり（エンドレスだけ出す。2026-12-11 RlKu「スマホ版ではゆっくりも配置を変えられるように」）。ゲージがないときは薄く、ゆっくり中は光る */
+.pad .calmP{color:#6fd0ff}.pad .calmP.off{opacity:.45}.pad .calmP.on{background:rgba(111,208,255,.35);border-color:#6fd0ff;color:#e9fbff}
 /* ボタンを好きな場所に置いたとき（2026-12-10 RlKu）：画面に固定。タイトルや準備の画面（重なり9）とオプション（20）より下 */
 .pad.free button{position:fixed;z-index:5;margin:0;background:rgba(10,70,82,.72);backdrop-filter:blur(2px)}
 /* ボタンの配置を変えている間：画面を暗くして、ボタンだけ動かせるように */
@@ -530,6 +533,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
   <button data-a="down" aria-label="下へ">▼</button>
   <button data-a="right" aria-label="右へ">▶</button>
   <button data-a="cw" aria-label="右回転">⟳</button>
+  <button data-a="tide" class="wide calmP" aria-label="ゆっくり" hidden>ゆっくり</button>
 </div>
 <div class="portrait" id="portrait" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18.5" r="1" fill="currentColor"/></svg><b>スマホを縦にしてください</b><p>シーグラス・ドロップは、スマホでは縦の画面で遊びます</p></div>
 <div class="padShade" id="padShade" hidden></div>
@@ -547,6 +551,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <table class="kb"><tbody id="kbRows"></tbody></table>
       <p class="kbMsg" id="kbMsg" aria-live="polite"></p>
       <div class="kbTools"><button type="button" id="kbReset">初期のキー配置に戻す</button></div>
+      <h3 class="kbH">ゆっくりの押し方（エンドレス）</h3>
+      <div class="calmSel" role="group" aria-label="ゆっくりの押し方"><button type="button" data-c="hold" aria-pressed="true">長押し</button><button type="button" data-c="toggle" aria-pressed="false">切り替え</button></div>
+      <p class="kbNote calmNote"></p>
       <h3 class="kbH">お気に入りのキー配置（5個まで）</h3>
       <ul class="kbFav" id="kbFav"></ul>
       <ul class="keys">
@@ -559,6 +566,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 18px;ma
       <p class="kbNote">下の操作ボタンを、指でずらして押しやすい所に置けます。置いた場所はこの端末に保存されます（PCのキー設定とは別）。</p>
       <div class="padTools"><button type="button" class="go" id="padEdB">ボタンの配置を変える</button><button type="button" id="padResetB">初期の配置に戻す</button></div>
       <p class="padMsg" id="padMsg" aria-live="polite"></p>
+      <h3 class="kbH">ゆっくりの押し方（エンドレス）</h3>
+      <div class="calmSel" role="group" aria-label="ゆっくりの押し方"><button type="button" data-c="hold" aria-pressed="true">長押し</button><button type="button" data-c="toggle" aria-pressed="false">切り替え</button></div>
+      <p class="kbNote calmNote"></p>
       <ul class="keys"><li>盤面をタップすると、その所へ撃ちます</li><li>潮を撃ち出すのは、盤面の下の「撃ち出す」です</li></ul>
     </section>
     <section data-t="sound" hidden>
@@ -817,7 +827,7 @@ function setMode(m){if(!MODES[m])return;mode=m;if(cpuReady)setCpuLv(CPU_OF[m]);t
   $('best').textContent=best.toLocaleString();if($('rankL'))renderRank(-1);if(typeof hud==='function'&&grid)hud()}
 
 let grid,cur,bag,queue,held,canHold,score,lines,level,state='idle',dropAcc,lockT,lockMoves,clearing,last,cell=28;
-const keys={left:false,right:false,down:false,tide:false};let dasDir=0,dasT=0,arrT=0;
+const keys={left:false,right:false,down:false,tide:false};let calmLatch=false;// calmLatch＝ゆっくりの「切り替え」で付いたままlet dasDir=0,dasT=0,arrT=0;
 // 遊び方：PLAY＝endless（エンドレス）／cpu（ソロ対戦）／online（オンライン対戦）。VS＝対戦（ソロ対戦かオンライン対戦）、ONLINE＝オンライン対戦
 // 対戦モード：VS＝対戦中か、P＝2人の盤面（0＝自分、1＝コンピューターかネットの向こうの人）、who＝いま動かしている盤面、garb＝その盤面に来ているおじゃま列の数、rng＝ガラス片の順番を作る乱数
 let PLAY='endless',ONLINE=false,tide=0,flood=0,roundT=0,VS=false,P=[{},{}],who=null,garb=0,rng=Math.random,rcell=15,cpuLv='normal',wins=[0,0],roundN=0,matchDone=true;const quiet=()=>!!(who&&who.cpu);
@@ -1621,7 +1631,7 @@ function size(){
   const narrow=innerWidth<520,side=narrow?72:120,pad=narrow?6:10;
   // cmp＝スマホ幅の対戦：相手の盤面を右の欄の下に小さく入れる（スマホ版だけの節の phoneVS）。wide＝相手の盤面を横に並べる（PC）
   const cmp=VS&&narrow,wide=VS&&!cmp;phoneVS(cmp);
-  const availW=innerWidth-2*side-(narrow?12:40)-2*pad-16,avH=innerHeight-(PHONE()?250:110)-2*pad-(VS||calmOn()&&PHONE()?TIDE_ROW_H:0);// 対戦は盤面の下の潮の行の分を引く。スマホは下のボタンの分も引く
+  const availW=innerWidth-2*side-(narrow?12:40)-2*pad-16,avH=innerHeight-(PHONE()?250+(calmOn()?64:0):110)-2*pad-(VS?TIDE_ROW_H:0);// エンドレスのスマホは、ゆっくりのボタンの段の分も引く// 対戦は盤面の下の潮の行の分を引く。スマホは下のボタンの分も引く
   cell=Math.max(14,Math.floor(Math.min((availW-(wide?40:0))/(COLS*(wide?1.55:1)),avH/(ROWS-HID),34)));rcell=cmp?Math.max(4,Math.floor((side-12)/COLS)):Math.max(8,Math.floor(cell*.55));
   const d=devicePixelRatio||1,W=COLS*cell,H=(ROWS-HID)*cell;
   // 見出し（最長は「モードを選んでスタート」11文字）が盤面の幅に1行で入る大きさにする
@@ -1674,10 +1684,10 @@ function press(a){
   if(a==='left'||a==='right'){const d=a==='left'?-1:1;keys[a]=true;dasDir=d;dasT=0;arrT=0;move(d)}
   else if(a==='down'){keys.down=true;dropAcc=0;if(cur&&!clearing)soft()}
   else if(a==='drop'){if(MODES[mode].hard)hard()}else if(a==='cw')rotate(1);else if(a==='ccw')rotate(-1);else if(a==='hold')hold();
-  else if(a==='tide'){if(calmOn())keys.tide=true;else fireTide()}
+  else if(a==='tide'){if(calmOn())calmPress();else fireTide()}
   else if(a==='shoot'){if(aim.on)shoot(aim.x,aim.y);else fx.push({k:'m',x:COLS/2,y:1.2,t:0,life:.9,txt:'照準を盤面へ'})}// キーで撃つ：マウスの照準の所へ
 }
-function release(a){if(a==='left'||a==='right'){keys[a]=false;const o=a==='left'?'right':'left';dasDir=keys[o]?(o==='left'?-1:1):0;dasT=0}else if(a==='down')keys.down=false;else if(a==='tide')keys.tide=false}
+function release(a){if(a==='left'||a==='right'){keys[a]=false;const o=a==='left'?'right':'left';dasDir=keys[o]?(o==='left'?-1:1):0;dasT=0}else if(a==='down')keys.down=false;else if(a==='tide')calmRelease()}
 // キー設定：操作ごとに2つまで。今の配置と、お気に入り5個をこの端末に保存
 const ACTS=[['left','左へ移動'],['right','右へ移動'],['down','落とす'],['drop','一気に落とす（イージー以外）'],['cw','右回転'],['ccw','左回転'],['hold','ホールド'],['shoot','撃つ（照準の所へ）'],['tide','潮（対戦：撃ち出す／エンドレス：押している間ゆっくり）'],['pause','一時停止']];
 // 2026-12-03 RlKu：初期配置を左手と右手に分けた（移動 J/L、落とす K、一気に落とす I、回転 F/S、ホールド D、撃つ E、潮 Space、一時停止 P）
@@ -1761,7 +1771,7 @@ addEventListener('keydown',e=>{
 // 2026-12-11 デバッグの報告「イージーで勝手にガラス片が右端まで寄せられる」：移動キーを押したままオプション・テスト・名前の欄に移って離すと、
 // 離したことが伝わらず、押しっぱなしの移動が続いていた（左を押しても戻り、次のゲームにも残る）。移動・下は、どこで離しても離したことにする。
 // 一時停止・ゲームの始まりでも、押しっぱなしを消す（unhold）
-function unhold(){keys.left=keys.right=keys.down=keys.tide=false;dasDir=0;dasT=0;arrT=0}
+function unhold(){keys.left=keys.right=keys.down=keys.tide=false;calmLatch=false;dasDir=0;dasT=0;arrT=0}
 addEventListener('keyup',e=>{const a=map[e.code];if(a==='left'||a==='right'||a==='down'||a==='tide'){release(a);return}if(e.target===$('nameI')||optOpen||testOpen)return;if(a)release(a)});
 addEventListener('blur',()=>{unhold();if(state==='play'&&!ONLINE)pause()});
 // ===================== スマホ版だけ（ここから） =====================
@@ -1854,9 +1864,6 @@ function showTitle(){if(pending)return;if(ONLINE)netLeave();quitAsk=false;$('pmo
 $('prGo').addEventListener('click',prepGo);$('prBack').addEventListener('click',prepBack);$('toPrep').addEventListener('click',e=>{e.currentTarget.blur();toPrep()});
 $('pauseB').addEventListener('click',e=>{pause();e.currentTarget.blur()});
 $('fireB').addEventListener('click',e=>{if(!calmOn())fireTide();e.currentTarget.blur()});// 潮を撃ち出す（押したあとはスペースキーがボタンに取られないよう選択を外す）
-// エンドレスでは押している間だけ潮を落ち着かせる（指・マウスを離すか外れたら止める）
-$('fireB').addEventListener('pointerdown',e=>{if(!calmOn()||state!=='play')return;e.preventDefault();e.currentTarget.setPointerCapture?.(e.pointerId);keys.tide=true});
-for(const ev of['pointerup','pointercancel','lostpointercapture'])$('fireB').addEventListener(ev,()=>{if(calmOn())keys.tide=false});
 $('resetB').addEventListener('click',e=>{e.currentTarget.blur();if(state!=='pause')return;if(VS)matchDone=true;reset()});
 const at=e=>{const r=bc.getBoundingClientRect();aim.x=e.clientX-r.left;aim.y=e.clientY-r.top};
 bc.addEventListener('pointermove',e=>{at(e);aim.on=e.pointerType==='mouse'});
@@ -1884,6 +1891,10 @@ for(const b of $('histModes').querySelectorAll('button'))b.addEventListener('cli
 for(const b of document.querySelectorAll('.rkSw button'))b.addEventListener('click',()=>{if(rkSrc!==b.dataset.s)selSnd('mv');rkSrc=b.dataset.s;try{localStorage.setItem('seaglass-rksrc',rkSrc)}catch(e){}renderRank(-1);if(optOpen)renderHist()});
 /* 変更内容（パッチノート）：新しい更新を上に足す。id は足すたびに新しいものにする（NEW の印はこれで決まる） */
 const NOTES=[
+  {id:'2026-12-11-calmpress',date:'2026年12月11日',title:'エンドレス：ゆっくりの押し方を選べるように',items:[
+    'オプションの「キー設定」（スマホは「ボタン配置」）で、ゆっくりの押し方を「長押し」か「切り替え」から選べます。',
+    '長押し：押している間だけゆっくりになります。切り替え：1回押すとゆっくりになり、もう一度押すと止まります。',
+    'スマホでは「ゆっくり」が下の操作ボタンに入り、ほかのボタンと同じように配置を変えられます。']},
   {id:'2026-12-11-calm',date:'2026年12月11日',title:'エンドレス：潮を落ち着かせて、ゆっくりにできるように',items:[
     '魚を撃つと、左の欄と盤面の間にある潮のゲージがたまります（小魚1匹で0.8秒分。トビウオ・サヨリ・泡はその0.8、クラゲは0.2。マスターのクラゲは0.1）。',
     '潮のキー（初期は Space、スマホは盤面の下の「ゆっくり」）を押している間だけゲージを使い、ガラス片・クラゲ・泳いでくる魚がゆっくりになります。',
@@ -2011,7 +2022,7 @@ function tideHud(){if(!VS)return calmHud();$('stkMe').hidden=false;const mine=wh
   const pip=n=>'●'.repeat(n)+'○'.repeat(TIDE_STOCK-n);$('stkMe').textContent=pip(ms);$('stkCpu').textContent=pip(cs);
   const b=$('fireB'),k=keyName(binds.tide[0]||binds.tide[1]),kt=k==='なし'?'':' '+k;b.disabled=!ms;const bt=ms?`${TIDE_ATK[ms-1].name}${kt}`:`撃ち出す${kt}`;if(b.textContent===bt)return;b.textContent=bt;
   b.title=ms?`ストック${ms}つで「${TIDE_ATK[ms-1].name}」（クラゲ${tideSend(TIDE_ATK[ms-1],ms-1).length}匹）を相手へ`:'潮のゲージが満タンになると撃ち出せる'}
-function vsHud(){tideHud();$('rvLv').textContent=ONLINE?netOpName():CPU_NAME[cpuLv];$('tideRow').hidden=!VS&&!(calmOn()&&PHONE());$('calmBar').hidden=!calmOn();$('tideRow').classList.toggle('calm',!VS);calmPos()}
+function vsHud(){tideHud();$('rvLv').textContent=ONLINE?netOpName():CPU_NAME[cpuLv];$('tideRow').hidden=!VS;$('calmBar').hidden=!calmOn();$('pad').querySelector('[data-a=tide]').hidden=!calmOn();calmPos()}
 // 縦のゲージの上端を、ホールドの欄の下（左の欄のすき間 10px の真ん中）に合わせる
 function calmPos(){const h=$('hold').closest('.panel');$('calmBar').style.top=(h.offsetTop+h.offsetHeight+5)+'px'}
 function setPlay(p,init){if(!PLAY_NAME[p])p='endless';if(ONLINE&&p!=='online')netLeave();PLAY=p;VS=p!=='endless';ONLINE=p==='online';try{localStorage.setItem('seaglass-play',p)}catch(e){}
@@ -2061,14 +2072,28 @@ const calmMax=()=>(MODES[mode].calmSec||16)*1000/CALM_PER,calmPts=()=>calmNow&&M
 const CALM_JELLY=.2,CALM_OTHER=.8;
 const calmOn=()=>!VS&&!!MODES[mode].calmTide;
 let calmNow=false;// 今ゆっくりになっているか（絵と表示用）
-function addCalm(v){const M=calmMax(),was=tide>=M;tide=Math.min(M,tide+v);if(!was&&tide>=M)say('潮のゲージ 満タン',PHONE()?'下の「ゆっくり」を押す間ゆっくり':`${keyName(binds.tide[0]||binds.tide[1])} を押す間ゆっくり`);calmHud()}
+// 押し方（2026-12-11 RlKu）：キー設定（スマホはボタン配置）で、どちらか1つを選ぶ。この端末に保存（seaglass-calm-press）。対戦には関係ない
+//  hold（長押し）＝押している間だけゆっくり、離すと止まる
+//  toggle（切り替え）＝1回押すとゆっくりが付いたまま（calmLatch）、もう一度押すと止まる
+//  どちらも、ゲージがなくなる・一時停止で止まる
+const CALM_PRESS_KEY='seaglass-calm-press',CALM_PRESS_TXT={hold:'押している間だけゆっくりになり、離すと止まります。',toggle:'1回押すとゆっくりになり、もう一度押すと止まります。'};
+let calmPressMode='hold';try{const v=localStorage.getItem(CALM_PRESS_KEY);if(v in CALM_PRESS_TXT)calmPressMode=v}catch(e){}
+function setCalmPress(v,save){if(!(v in CALM_PRESS_TXT))return;calmPressMode=v;keys.tide=calmLatch=false;if(save)try{localStorage.setItem(CALM_PRESS_KEY,v)}catch(e){}
+  for(const b of document.querySelectorAll('.calmSel button'))b.setAttribute('aria-pressed',b.dataset.c===v);for(const n of document.querySelectorAll('.calmNote'))n.textContent=CALM_PRESS_TXT[v]}
+for(const b of document.querySelectorAll('.calmSel button'))b.addEventListener('click',()=>{if(calmPressMode!==b.dataset.c)selSnd('mv');setCalmPress(b.dataset.c,true);b.blur()});
+setCalmPress(calmPressMode,false);
+function calmPress(){if(state!=='play')return;
+  if(calmPressMode==='toggle'){if(keys.tide){keys.tide=calmLatch=false;return}if(tide<=0)return;keys.tide=calmLatch=true;return}
+  if(tide<=0)return;keys.tide=true}
+function calmRelease(){if(calmPressMode==='hold')keys.tide=false}
+function addCalm(v){const M=calmMax(),was=tide>=M;tide=Math.min(M,tide+v);if(!was&&tide>=M)say('潮のゲージ 満タン',(PHONE()?'「ゆっくり」':keyName(binds.tide[0]||binds.tide[1]))+(calmPressMode==='toggle'?' でゆっくりに':' を押す間ゆっくり'));calmHud()}
 function calmStep(dt,human){if(!human||!calmOn()){calmNow=false;return 1}
+  if(keys.tide&&tide<=0){keys.tide=calmLatch=false}// ゲージがなくなったら止める
   calmNow=keys.tide&&tide>0&&state==='play';if(!calmNow)return 1;
   tide=Math.max(0,tide-dt/CALM_PER);return MODES[mode].calmSlow||.5}
-// ボタンの字はスマホでは短く（ゲージがつぶれないように）
 function calmHud(){if(!calmOn())return;const cb=$('calmBar');$('calmFill').style.height=Math.min(100,tide/calmMax()*100)+'%';cb.classList.toggle('full',tide>=calmMax());cb.classList.toggle('on',calmNow);$('stkMe').hidden=true;
-  const b=$('fireB'),k=keyName(binds.tide[0]||binds.tide[1]),kt=k==='なし'?'':' '+k,bt=calmNow?'ゆっくり中':PHONE()?'ゆっくり':`押してゆっくり${kt}`;b.disabled=tide<=0&&!calmNow;b.classList.toggle('on',calmNow);
-  if(b.textContent!==bt)b.textContent=bt;b.title='押している間、潮のゲージを使って、ガラス片とクラゲがゆっくりになる（ゲージは魚を撃つとたまる）'}
+  // スマホの下の「ゆっくり」ボタン（PC は潮のキーだけ）
+  const b=$('pad').querySelector('[data-a=tide]'),bt=calmNow?'ゆっくり中':'ゆっくり';b.classList.toggle('on',calmNow);b.classList.toggle('off',tide<=0&&!calmNow);if(b.textContent!==bt)b.textContent=bt}
 function addTide(v){if(who&&who.cpu)v*=cpuL().tide;tide+=v;
   while(tide>=TIDE_MAX&&stock<TIDE_STOCK){tide-=TIDE_MAX;stock++;if(!quiet())say(`潮のストック ${stock}/${TIDE_STOCK}`,'「潮を撃ち出す」で相手へ')}
   if(stock>=TIDE_STOCK)tide=Math.min(tide,TIDE_MAX);tideHud()}
